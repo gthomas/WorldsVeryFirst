@@ -1,0 +1,118 @@
+{
+ "units": "mm",
+ "bar_material": "C360 BRASS",
+ "preset": "p11",
+ "preset_label": ".010-.011 SETS, PLAIN G; SUITS 9s-12s",
+ "radius": "r9.5",
+ "thimbles": "AMERICAN VINTAGE (.312 IN ID), 73 MM",
+ "mass_g": {
+  "bar": 43.9,
+  "plate": 30.6,
+  "legs": 9.0,
+  "total": 83.5
+ },
+ "strings": {
+  "E6": {
+   "x": -26.25,
+   "break_y_from_leg_line": -4.3,
+   "comp": 4.3,
+   "gauge_in": 0.049,
+   "notch_depth": 1.06
+  },
+  "A": {
+   "x": -15.75,
+   "break_y_from_leg_line": -3.5,
+   "comp": 3.5,
+   "gauge_in": 0.038,
+   "notch_depth": 0.82
+  },
+  "D": {
+   "x": -5.25,
+   "break_y_from_leg_line": -2.9,
+   "comp": 2.9,
+   "gauge_in": 0.028,
+   "notch_depth": 0.6
+  },
+  "G": {
+   "x": 5.25,
+   "break_y_from_leg_line": -3.6,
+   "comp": 3.6,
+   "gauge_in": 0.018,
+   "notch_depth": 0.39
+  },
+  "B": {
+   "x": 15.75,
+   "break_y_from_leg_line": -3.0,
+   "comp": 3.0,
+   "gauge_in": 0.014,
+   "notch_depth": 0.3
+  },
+  "E1": {
+   "x": 26.25,
+   "break_y_from_leg_line": -1.6,
+   "comp": 1.6,
+   "gauge_in": 0.011,
+   "notch_depth": 0.24
+  }
+ },
+ "params": {
+  "comp": [
+   4.3,
+   3.5,
+   2.9,
+   3.6,
+   3.0,
+   1.6
+  ],
+  "gauges_in": [
+   0.049,
+   0.038,
+   0.028,
+   0.018,
+   0.014,
+   0.011
+  ],
+  "radius": 241.3,
+  "e_to_e": 52.5,
+  "t": 1.524,
+  "bend_r": 1.524,
+  "k": 0.44,
+  "relief_w": 1.6,
+  "plate_x": 42.5,
+  "plate_front": 9.0,
+  "chamfer": 5.0,
+  "leg_line_y": 0.0,
+  "leg_spacing": 73.0,
+  "leg_slot": 4.4,
+  "leg_slot_play": 0.5,
+  "tab_y": -15.0,
+  "tab_h": 11.0,
+  "tab_x": 24.0,
+  "into_x": 19.0,
+  "into_slot_w": 3.4,
+  "into_slot_h": 6.0,
+  "bar_x": 31.0,
+  "bar_w": 12.0,
+  "bar_body": 6.0,
+  "crown_h": 9.0,
+  "land": 0.8,
+  "flank_angle": 37.088,
+  "crown_overhang": 2.0,
+  "end_chamfer": 4.0,
+  "notch_angle": 60.0,
+  "notch_seat": 0.35,
+  "height_x": 29.0,
+  "height_tap": 2.5,
+  "key_clear": 0.0,
+  "gap": 2.0,
+  "into_tap": 2.5,
+  "into_depth": 7.0,
+  "into_z": 3.0,
+  "leg_d": 7.6,
+  "leg_len": 14.0,
+  "leg_top_tap": 3.3,
+  "leg_top_depth": 6.0,
+  "leg_foot_tap": 3.3,
+  "leg_foot_depth": 7.0
+ }
+}

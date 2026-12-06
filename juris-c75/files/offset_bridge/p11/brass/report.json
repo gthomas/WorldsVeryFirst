@@ -1,0 +1,95 @@
+{
+ "units": "mm",
+ "material": "C360 BRASS",
+ "preset": "p11",
+ "preset_label": ".010-.011 SETS, PLAIN G; SUITS 9s-12s",
+ "mass_g": 86.0,
+ "strings": {
+  "E6": {
+   "x": -26.25,
+   "break_y": -4.3,
+   "comp_past_scale": 4.3,
+   "crown_z": 9.57,
+   "gauge_in": 0.049,
+   "notch_depth": 1.06
+  },
+  "A": {
+   "x": -15.75,
+   "break_y": -3.5,
+   "comp_past_scale": 3.5,
+   "crown_z": 10.49,
+   "gauge_in": 0.038,
+   "notch_depth": 0.82
+  },
+  "D": {
+   "x": -5.25,
+   "break_y": -2.9,
+   "comp_past_scale": 2.9,
+   "crown_z": 10.94,
+   "gauge_in": 0.028,
+   "notch_depth": 0.6
+  },
+  "G": {
+   "x": 5.25,
+   "break_y": -3.6,
+   "comp_past_scale": 3.6,
+   "crown_z": 10.94,
+   "gauge_in": 0.018,
+   "notch_depth": 0.39
+  },
+  "B": {
+   "x": 15.75,
+   "break_y": -3.0,
+   "comp_past_scale": 3.0,
+   "crown_z": 10.49,
+   "gauge_in": 0.014,
+   "notch_depth": 0.3
+  },
+  "E1": {
+   "x": 26.25,
+   "break_y": -1.6,
+   "comp_past_scale": 1.6,
+   "crown_z": 9.57,
+   "gauge_in": 0.011,
+   "notch_depth": 0.24
+  }
+ },
+ "params": {
+  "scale": 647.7,
+  "leg_line_comp": 0.0,
+  "comp": [
+   4.3,
+   3.5,
+   2.9,
+   3.6,
+   3.0,
+   1.6
+  ],
+  "gauges_in": [
+   0.049,
+   0.038,
+   0.028,
+   0.018,
+   0.014,
+   0.011
+  ],
+  "e_to_e": 52.5,
+  "radius": 241.3,
+  "leg_spacing": 73.0,
+  "leg_d": 7.6,
+  "leg_len": 13.0,
+  "screw": "M4 x 0.7",
+  "screw_tap": 3.3,
+  "screw_depth": 9.0,
+  "key_hole": 2.6,
+  "bar_w": 12.0,
+  "pad_af": 14.0,
+  "body_h": 7.5,
+  "land": 0.8,
+  "crown_h": 11.0,
+  "flank_angle": 37.088,
+  "crown_overhang": 3.0,
+  "notch_angle": 60.0,
+  "notch_seat": 0.35
+ }
+}
