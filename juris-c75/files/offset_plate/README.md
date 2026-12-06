@@ -10,11 +10,11 @@ Output: `<preset>-<radius>/<material>/`: bar, plate and leg STEP + STL, the plat
 
 ## How it works
 
-- **Plate:** 304 stainless, .060" (1.524 mm), laser cut with one 90° bend. The rear tab carries the intonation screws; bend reliefs are cut where the tab meets the plate. Leg holes are slotted ±0.5 mm, so one plate fits 72.5–73.5 mm thimble spacing (MIJ and US).
-- **Bar:** the Juris crown (per-string stepped ridges at the body's bevel angle, 60° V notches), 62 mm long so it sits between the leg screws. Two M3 height set screws (tips on the plate, adjusted from the top) and two M3 tapped holes in its rear face.
-- **Intonation:** M3 screws through vertical slots in the tab into the bar, with Tele-style springs pushing the bar toward the neck. Turn both screws to move the bar, one to angle it: about ±3 mm. Intonates on any guitar, wherever its thimbles sit.
+- **Plate:** 304 stainless, .060" (1.524 mm), laser cut with two 90° bends. Two ears at the rear corners, outboard of the legs and about 14 mm clear of the outer strings, carry the intonation screws (an earlier centre tab sat in the string path). Bend reliefs are cut on the inner side of each ear. Leg holes are slotted ±0.5 mm, so one plate fits 72.5–73.5 mm thimble spacing (MIJ and US).
+- **Bar:** the Juris crown (per-string stepped ridges at the body's bevel angle, 60° V notches), 93 mm long, running out over the legs to the ears. A 2.6 mm underside relief clears the leg screws' heads. Two M3 height set screws at the ends (tips on the plate, adjusted from the top) and two M3 tapped holes in its rear face at the ends.
+- **Intonation:** M3 screws through vertical slots in the ears into the bar ends, with Tele-style springs pushing the bar toward the neck. Turn both screws to move the bar, one to angle it: about ±3 mm. Intonates on any guitar, wherever its thimbles sit.
 - **Legs:** turned brass or steel, M4 tapped both ends. Button-head screws hold them to the plate; an M4 set screw in each foot sets coarse height. The assembly rocks in the thimbles like a vintage offset bridge.
-- **Mass (brass bar):** about 84 g in total (bar 44, plate 31, legs 9).
+- **Mass (brass bar):** about 95 g in total (bar 57, plate 28, legs 9).
 
 ## Thimbles
 
@@ -27,7 +27,7 @@ Only the legs change between thimble types; the plate's slotted holes cover both
 
 ## Hardware (per bridge)
 
-2× M4 × 6 button head (leg to plate), 2× M4 × 10 set screw (leg foot), 2× M3 × 8 set screw (bar height), 2× M3 × 16 pan head + 2× Tele intonation springs (tab to bar).
+2× M4 × 6 button head (leg to plate), 2× M4 × 10 set screw (leg foot), 2× M3 × 8 set screw (bar height), 2× M3 × 16 pan head + 2× Tele intonation springs (ears to bar ends).
 
 ## Compensation
 

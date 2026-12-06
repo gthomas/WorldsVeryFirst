@@ -1,10 +1,10 @@
 """Juris adjustable offset bridge: Juris bar on a folded stainless plate, for Jazzmaster / Jaguar thimbles.
 
 Unlike the one-piece offset bridge (offset_bridge.py), the bar here intonates on any guitar, wherever its thimbles sit:
-  - PLATE: laser-cut, one fold, 304 stainless (SendCutSend-style). The rear edge folds up into a tab that carries two
-    intonation screws. Leg holes are slotted +/-0.5 mm so one plate fits 72.5-73.5 mm thimble spacing (MIJ and US).
-  - BAR: the Juris crown (stepped per-string ridges at the body's bevel angle, 60 deg V notches), shortened to sit between
-    the leg screws, with two M3 height screws (Tele style: tips on the plate, adjusted from the top) and two tapped M3
+  - PLATE: laser-cut, 304 stainless (SendCutSend-style). Two ears at the rear corners fold up, outboard of the legs and
+    clear of the string path, and carry the two intonation screws. Leg holes are slotted +/-0.5 mm so one plate fits 72.5-73.5 mm thimble spacing (MIJ and US).
+  - BAR: the Juris crown (stepped per-string ridges at the body's bevel angle, 60 deg V notches), running out over the
+    legs (underside relief clears the leg screws) to the ears, with two M3 height screws (Tele style: tips on the plate, adjusted from the top) and two tapped M3
     holes in its rear face for the intonation screws. Springs over the intonation screws push the bar toward the neck;
     the screws pull it back. Turn both to move it, one to angle it: about +/-3 mm of travel.
   - LEGS: two short turned legs, M4 tapped both ends: screwed to the plate from the top, with an M4 set screw in the
@@ -36,15 +36,17 @@ STRINGS = ['E6', 'A', 'D', 'G', 'B', 'E1']
 P = dict(
     comp=PS['comp'], gauges_in=PS['gauges_in'], radius=RADII[RAD], e_to_e=52.5,
     # plate (304 stainless .060")
-    t=1.524, bend_r=1.524, k=0.44, relief_w=1.6, plate_x=42.5, plate_front=9.0, chamfer=5.0,
+    t=1.524, bend_r=1.524, k=0.44, relief_w=1.6, plate_x=47.5, plate_front=9.0, chamfer=5.0,
     leg_line_y=0.0, leg_spacing=TH['spacing'], leg_slot=4.4, leg_slot_play=0.5,
-    tab_y=-15.0, tab_h=11.0, tab_x=24.0, into_x=19.0, into_slot_w=3.4, into_slot_h=6.0,
+    # intonation ears: folded up at the plate's rear corners, OUTSIDE the leg line and well clear of the strings
+    tab_y=-15.0, tab_h=10.0, ear_x0=40.5, into_x=43.5, into_slot_w=3.4, into_slot_h=6.0,
     # bar
-    bar_x=31.0, bar_w=12.0, bar_body=6.0, crown_h=9.0, land=0.8,
+    bar_x=46.5, bar_w=12.0, bar_body=6.0, crown_h=9.0, land=0.8,
+    channel_x0=32.0, channel_x1=41.0, channel_d=2.6,           # underside relief over the leg screws' button heads
     flank_angle=math.degrees(math.atan2(15.875, 21.0)), crown_overhang=2.0, end_chamfer=4.0,
     notch_angle=60.0, notch_seat=0.35,
-    height_x=29.0, height_tap=2.5, key_clear=0.0, gap=2.0,     # M3 height screws (tap 2.5), bar sits 2 mm over the plate
-    into_tap=2.5, into_depth=7.0, into_z=3.0,                  # M3 intonation screws into the bar's rear face
+    height_x=43.5, height_y=3.0, height_tap=2.5, gap=3.0,      # M3 height screws (tap 2.5), bar sits 3 mm over the plate
+    into_tap=2.5, into_depth=7.0, into_z=3.5,                  # M3 intonation screws into the bar's rear face, at the ends
     # legs
     leg_d=TH['leg_d'], leg_len=14.0, leg_top_tap=3.3, leg_top_depth=6.0, leg_foot_tap=3.3, leg_foot_depth=7.0,
 )
@@ -106,7 +108,9 @@ def bar():
         za = crown_z(x) - nd; zt = crown_z(x) + 2.0; w = (zt - za) * math.tan(_ha)
         s = op(BRepAlgoAPI_Cut, s, prism([(x, -W, za), (x + w, -W, zt), (x - w, -W, zt)], (0, 2 * W, 0)))
     for sx in (-1, 1):
-        s = op(BRepAlgoAPI_Cut, s, cyl((sx * P['height_x'], 0, -1), (0, 0, 1), P['height_tap'] / 2, 30))            # height screw, thru
+        x0 = P['channel_x0'] if sx > 0 else -P['channel_x1']
+        s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeBox(gp_Pnt(x0, -W, -1), P['channel_x1'] - P['channel_x0'], 2 * W, 1 + P['channel_d']).Shape())
+        s = op(BRepAlgoAPI_Cut, s, cyl((sx * P['height_x'], P['height_y'], -1), (0, 0, 1), P['height_tap'] / 2, 30))  # height screw, thru
         s = op(BRepAlgoAPI_Cut, s, cyl((sx * P['into_x'], -W / 2 - 1, P['into_z']), (0, 1, 0), P['into_tap'] / 2, P['into_depth'] + 1))
     return clean(s)
 BAR_Y = -2.95     # bar centre behind the leg line at nominal (so the break points land at -comp)
@@ -114,16 +118,16 @@ BAR_Y = -2.95     # bar centre behind the leg line at nominal (so the break poin
 # ---------------- plate (formed) + flat pattern
 def plate_outline():
     X, F, c = P['plate_x'], P['plate_front'], P['chamfer']; yb = P['tab_y']
-    return [(-X + c, yb), (X - c, yb), (X, yb + c), (X, F - c), (X - c, F), (-X + c, F), (-X, F - c), (-X, yb + c)]
+    return [(-X, yb), (X, yb), (X, F - c), (X - c, F), (-X + c, F), (-X, F - c)]
 def plate():
     t = P['t']
     s = prism([(x, y, -t) for x, y in plate_outline()], (0, 0, t))
-    tx = P['tab_x']
-    s = op(BRepAlgoAPI_Fuse, s, prism([(-tx, P['tab_y'], -t), (tx, P['tab_y'], -t), (tx, P['tab_y'], P['tab_h']), (-tx, P['tab_y'], P['tab_h'])], (0, -t, 0)))
-    rd = P['bend_r'] + t
-    for sx in (-1, 1):   # bend reliefs, as cut in the flat pattern
-        x0 = sx * tx if sx > 0 else -tx - P['relief_w']
-        s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeBox(gp_Pnt(x0, P['tab_y'], -t - 1), P['relief_w'], rd, t + 2).Shape())
+    rd = P['bend_r'] + t; e0, X = P['ear_x0'], P['plate_x']
+    for sx in (-1, 1):   # ears (outboard of the legs), each with a bend relief on its inner side
+        xa, xb = (e0, X) if sx > 0 else (-X, -e0)
+        s = op(BRepAlgoAPI_Fuse, s, prism([(xa, P['tab_y'], -t), (xb, P['tab_y'], -t), (xb, P['tab_y'], P['tab_h']), (xa, P['tab_y'], P['tab_h'])], (0, -t, 0)))
+        xr = e0 - P['relief_w'] if sx > 0 else -e0
+        s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeBox(gp_Pnt(xr, P['tab_y'], -t - 1), P['relief_w'], rd, t + 2).Shape())
     for sx in (-1, 1):
         s = op(BRepAlgoAPI_Cut, s, prism([(x, y, -t - 1) for x, y in slot2d(sx * P['leg_spacing'] / 2, 0, P['leg_slot'], P['leg_slot'] + 2 * P['leg_slot_play'])], (0, 0, t + 2)))
         zc = P['gap'] + P['into_z']   # intonation screw height at nominal; slot lets the bar move up and down
@@ -140,18 +144,19 @@ def flat_pattern_dxf(path):
     yb = P['tab_y'] - t + (r + t)                      # bend starts r+t in from the outside back face
     doc = ezdxf.new('R2010'); doc.units = ezdxf.units.MM; m = doc.modelspace()
     doc.layers.add('CUT', color=7); doc.layers.add('BEND', color=1); doc.layers.add('TEXT', color=3)
-    X, F, c, tx = P['plate_x'], P['plate_front'], P['chamfer'], P['tab_x']
-    rw, rd = P['relief_w'], r + t                     # bend reliefs where the tab meets the plate body
-    pts = [(-tx, yb - flange), (tx, yb - flange), (tx, yb + rd), (tx + rw, yb + rd), (tx + rw, yb), (X - c, yb), (X, yb + c), (X, F - c), (X - c, F),
-           (-X + c, F), (-X, F - c), (-X, yb + c), (-X + c, yb), (-tx - rw, yb), (-tx - rw, yb + rd), (-tx, yb + rd)]
+    X, F, c, e0 = P['plate_x'], P['plate_front'], P['chamfer'], P['ear_x0']
+    rw, rd = P['relief_w'], r + t                     # bend relief on the inner side of each ear
+    pts = [(-X, yb - flange), (-e0, yb - flange), (-e0, yb + rd), (-e0 + rw, yb + rd), (-e0 + rw, yb),
+           (e0 - rw, yb), (e0 - rw, yb + rd), (e0, yb + rd), (e0, yb - flange), (X, yb - flange),
+           (X, F - c), (X - c, F), (-X + c, F), (-X, F - c)]
     m.add_lwpolyline(pts, close=True, dxfattribs={'layer': 'CUT'})
     for sx in (-1, 1):
         m.add_lwpolyline(slot2d(sx * P['leg_spacing'] / 2, 0, P['leg_slot'], P['leg_slot'] + 2 * P['leg_slot_play']), close=True, dxfattribs={'layer': 'CUT'})
         zc = P['gap'] + P['into_z'] + t                # height above the plate's bottom face
         yc = yb - ((zc - (r + t)) + ba) if zc > r + t else yb - zc
         m.add_lwpolyline(slot2d(sx * P['into_x'], yc, P['into_slot_w'], P['into_slot_h'], axis='y'), close=True, dxfattribs={'layer': 'CUT'})
-    m.add_line((-tx, yb - ba / 2), (tx, yb - ba / 2), dxfattribs={'layer': 'BEND'})
-    m.add_text(f'304 SS {t} MM (.060 IN). BEND UP 90 DEG ON BEND LAYER, INSIDE R {r}. K {k}', height=2.0, dxfattribs={'layer': 'TEXT', 'insert': (-X, F + 4)})
+    for sx in (-1, 1): m.add_line((sx * e0, yb - ba / 2), (sx * X, yb - ba / 2), dxfattribs={'layer': 'BEND'})
+    m.add_text(f'304 SS {t} MM (.060 IN). 2 EARS: BEND UP 90 DEG ON BEND LAYER, INSIDE R {r}. K {k}', height=2.0, dxfattribs={'layer': 'TEXT', 'insert': (-X, F + 4)})
     doc.saveas(path)
 
 # ---------------- leg
@@ -211,7 +216,9 @@ def drawing():
     ridge = []
     for i in range(6): ridge += [(edges[i], oy + Y_STR[i] + 2.95), (edges[i + 1], oy + Y_STR[i] + 2.95)]
     pl(ridge, close=False)
-    for sx in (-1, 1): m.add_circle((sx * P['height_x'], oy), P['height_tap'] / 2, dxfattribs={'layer': 'OUTLINE'})
+    for sx in (-1, 1):
+        m.add_circle((sx * P['height_x'], oy + P['height_y']), P['height_tap'] / 2, dxfattribs={'layer': 'OUTLINE'})
+        pl([(sx * P['channel_x0'], oy - W / 2), (sx * P['channel_x0'], oy + W / 2)], 'HIDDEN', False); pl([(sx * P['channel_x1'], oy - W / 2), (sx * P['channel_x1'], oy + W / 2)], 'HIDDEN', False)
     for i, (x, n) in enumerate(zip(X_STR, STRINGS)): txt(n, (x - 1.5, oy + W / 2 + 4 + (i % 2) * 4), 2.0)
     dim((-bx, oy - W / 2), (-bx, oy + W / 2), (-bx - 5, oy), 90)
     txt('BAR - PLAN (STEPPED LINE = BREAK POINTS)', (-bx, oy + W / 2 + 15), 3.0)
@@ -220,16 +227,19 @@ def drawing():
     pl([(x + ox, y) for x, y in plate_outline()])
     for sx in (-1, 1): pl([(x + ox, y) for x, y in slot2d(sx * P['leg_spacing'] / 2, 0, P['leg_slot'], P['leg_slot'] + 2 * P['leg_slot_play'])])
     m.add_line((ox - P['plate_x'] - 2, 0), (ox + P['plate_x'] + 2, 0), dxfattribs={'layer': 'CENTER'})
-    pl([(ox - P['tab_x'], P['tab_y']), (ox + P['tab_x'], P['tab_y'])], 'HIDDEN', False)
+    for sx in (-1, 1): pl([(ox + sx * P['ear_x0'], P['tab_y']), (ox + sx * P['plate_x'], P['tab_y'])], 'HIDDEN', False)
     dim((ox - P['plate_x'], P['tab_y']), (ox + P['plate_x'], P['tab_y']), (ox, P['tab_y'] - 7))
     dim((ox - P['leg_spacing'] / 2, 0), (ox + P['leg_spacing'] / 2, 0), (ox, P['plate_front'] + 6))
     dim((ox + P['plate_x'], P['tab_y']), (ox + P['plate_x'], P['plate_front']), (ox + P['plate_x'] + 6, 0), 90)
     txt('PLATE - PLAN (LEG LINE = 25.5 IN FROM NUT)', (ox - P['plate_x'], P['plate_front'] + 15), 3.0)
     ty = P['tab_y'] - 22
-    pl([(ox - P['tab_x'], ty), (ox + P['tab_x'], ty), (ox + P['tab_x'], ty + P['tab_h'] + P['t']), (ox - P['tab_x'], ty + P['tab_h'] + P['t'])])
+    X, e0, H = P['plate_x'], P['ear_x0'], P['tab_h'] + P['t']
+    pl([(ox - X, ty), (ox + X, ty), (ox + X, ty + H), (ox + e0, ty + H), (ox + e0, ty + P['t']), (ox - e0, ty + P['t']), (ox - e0, ty + H), (ox - X, ty + H)])
     for sx in (-1, 1): pl([(x + ox, z + ty + P['t']) for x, z in slot2d(sx * P['into_x'], P['gap'] + P['into_z'], P['into_slot_w'], P['into_slot_h'], axis='y')])
-    dim((ox - P['into_x'], ty), (ox + P['into_x'], ty), (ox, ty - 5)); dim((ox + P['tab_x'], ty), (ox + P['tab_x'], ty + P['tab_h'] + P['t']), (ox + P['tab_x'] + 5, ty), 90)
-    txt('PLATE - REAR TAB,', (ox + P['tab_x'] + 14, ty + 8), 3.0); txt('VIEWED FROM BEHIND', (ox + P['tab_x'] + 14, ty + 3), 3.0)
+    for x in X_STR: m.add_line((ox + x, ty + P['t']), (ox + x, ty + H + 4), dxfattribs={'layer': 'CENTER'})
+    dim((ox - P['into_x'], ty), (ox + P['into_x'], ty), (ox, ty - 5)); dim((ox + X, ty), (ox + X, ty + H), (ox + X + 5, ty), 90)
+    dim((ox + X_STR[-1], ty + H + 2), (ox + e0, ty + H + 2), (ox + 36, ty + H + 7))
+    txt('PLATE - FROM BEHIND: EARS OUTSIDE THE STRINGS (CENTER LINES)', (ox - X, ty - 12), 3.0)
     # LEG
     lx, ly = ox + 70, 20; r = P['leg_d'] / 2
     pl([(lx - r, ly), (lx + r, ly), (lx + r, ly + P['leg_len']), (lx - r, ly + P['leg_len'])])
@@ -238,11 +248,12 @@ def drawing():
     dim((lx - r, ly), (lx + r, ly), (lx, ly - 5)); dim((lx + r, ly), (lx + r, ly + P['leg_len']), (lx + r + 5, ly), 90)
     txt('LEG (2X)', (lx - r, ly - 12), 3.0)
     notes = [f'JURIS ADJUSTABLE OFFSET BRIDGE  -  {PS["label"]}  -  THIMBLES: {TH["label"]}',
-             f'BAR: {MAT["name"]}. 2X M3 x 0.5 TAPPED THRU AT X +/-{P["height_x"]} (HEIGHT SET SCREWS, TIPS ON PLATE). 2X M3 TAPPED {P["into_depth"]:.0f} DEEP IN REAR FACE AT X +/-{P["into_x"]}, Z {P["into_z"]}',
-             f'PLATE: 304 SS {P["t"]} MM (.060 IN), LASER CUT FROM THE FLAT DXF, ONE 90 DEG BEND (TAB UP). LEG SLOTS {P["leg_slot"]} WIDE, +/-{P["leg_slot_play"]} MM ALONG X (72.5-73.5 MM SPACING)',
+             f'BAR: {MAT["name"]}. 2X M3 x 0.5 TAPPED THRU AT X +/-{P["height_x"]}, Y {P["height_y"]:+} (HEIGHT SET SCREWS, TIPS ON PLATE). 2X M3 TAPPED {P["into_depth"]:.0f} DEEP IN REAR FACE AT X +/-{P["into_x"]}, Z {P["into_z"]}',
+             f'BAR UNDERSIDE: {P["channel_d"]} DEEP RELIEF AT X +/-{P["channel_x0"]}-{P["channel_x1"]}, FULL DEPTH, CLEARING THE LEG SCREW HEADS',
+             f'PLATE: 304 SS {P["t"]} MM (.060 IN), LASER CUT FROM THE FLAT DXF, TWO 90 DEG BENDS (EARS UP). LEG SLOTS {P["leg_slot"]} WIDE, +/-{P["leg_slot_play"]} MM ALONG X (72.5-73.5 MM SPACING)',
              f'LEGS: TURN FROM BRASS OR STEEL, {P["leg_d"]} DIA x {P["leg_len"]}, M4 x 0.7 TAPPED {P["leg_top_depth"]:.0f} DEEP TOP AND {P["leg_foot_depth"]:.0f} DEEP FOOT. LEG DIA PER THIMBLE: CHECK BEFORE ORDERING',
              'HARDWARE: 2X M4 x 6 BUTTON HEAD (LEG TO PLATE), 2X M4 x 10 SET SCREW (LEG FOOT, COARSE HEIGHT), 2X M3 x 8 SET SCREW (BAR HEIGHT),',
-             '2X M3 x 16 PAN HEAD + 2X TELE-STYLE INTONATION SPRINGS (TAB TO BAR). UNITS MM.']
+             '2X M3 x 16 PAN HEAD + 2X TELE-STYLE INTONATION SPRINGS (EARS TO BAR ENDS). UNITS MM.']
     for i, n in enumerate(notes): txt(n, (-bx, -60 - 5 * i), 2.4)
     doc.saveas(os.path.join(OUT, 'juris_offset_plate_drawing.dxf'))
     import matplotlib; matplotlib.use('Agg')
@@ -266,7 +277,7 @@ def preview():
         sc.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
         parts.append(sc.apply_translation([sx * P['into_x'], (P['tab_y'] + BAR_Y - P['bar_w'] / 2) / 2, P['gap'] + P['into_z']]))
     asm = trimesh.util.concatenate(parts)
-    views = [('from behind: intonation screws through the rear tab', 24, -32, 1.0, (0, -2, 0)), ('from the neck side', 18, -150, 1.0, (0, -2, 0)),
+    views = [('from behind: intonation screws through the ears, outside the strings', 24, -32, 1.0, (0, -2, 0)), ('from the neck side', 18, -150, 1.0, (0, -2, 0)),
              ('bar crown and notches', 38, -20, 2.4, (-12, BAR_Y, 9))]
     fig, axs = plt.subplots(3, 1, figsize=(9, 9), dpi=150)
     for ax, (t, el, az, z, c) in zip(axs, views):
