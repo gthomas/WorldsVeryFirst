@@ -22,7 +22,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 MATERIAL = sys.argv[1] if len(sys.argv) > 1 else 'brass'
 PRESET = sys.argv[2] if len(sys.argv) > 2 else 'p11'
-FIXED = len(sys.argv) > 3 and sys.argv[3] == 'fixed'   # third arg 'fixed': flat-bottomed, non-rocking bar
+FLAGS = set(sys.argv[3:])   # any of: fixed (flat-bottomed, non-rocking bar), ginsert (reversible G insert),
+                            # eccentric (eccentric sleeves over fixed posts; implies fixed)
+GINSERT = 'ginsert' in FLAGS; ECC = 'eccentric' in FLAGS
+FIXED = 'fixed' in FLAGS or ECC
 # string presets (low E .. high E): gauges in inches, and break point past the scale length in mm (typical starting
 # values for a 24.75" scale; finish by filing the ridge flanks at setup). Notches and compensation sit mid-range at .011,
 # so one bridge covers roughly 9s to 13s; the plain/wound G step is the one thing a single pattern can't straddle.
@@ -35,7 +38,10 @@ PS = PRESETS[PRESET]
 MAT = {'brass': dict(name='C360 BRASS', density=8.50e-3, finish='TUMBLE OR BRUSH; LEAVE UNPLATED TO AGE'),
        'stainless': dict(name='303 STAINLESS', density=8.00e-3, finish='TUMBLE TO MATCH THE TAILPIECE'),
        '6061': dict(name='6061-T6 ALUMINUM', density=2.70e-3, finish='BEAD BLAST OR TUMBLE')}[MATERIAL]
-OUT = os.path.join(HERE, 'bridge_top', PRESET, MATERIAL + ('-fixed' if FIXED else '')); os.makedirs(OUT, exist_ok=True)
+_suffix = ''.join('-' + f for f in ('fixed', 'ginsert', 'eccentric') if f in FLAGS or (f == 'fixed' and FIXED))
+OUT = os.path.join(HERE, 'bridge_top', PRESET, MATERIAL + _suffix); os.makedirs(OUT, exist_ok=True)
+# reversible G insert: break point past the scale for the two G settings (plain, wound) for each preset family
+G_FLIP = {'p11': (3.6, 2.6), 'w11': (3.6, 2.6), 'flats12p': (3.9, 2.9)}[PRESET]
 
 STRINGS = ['E6', 'A', 'D', 'G', 'B', 'E1']
 P = dict(
@@ -61,9 +67,16 @@ P = dict(
     # its diameter below the land
     gauges_in=PS['gauges_in'],
     notch_angle=60.0, notch_seat=0.35,
+    # reversible G insert (option 'ginsert'): double-D pin through the bar under the G string, its ridge 0.5 mm off its axis
+    g_d=6.0, g_flats=5.0, g_fit=0.015, g_setscrew='M2', g_ss_tap=1.6,
+    # eccentric sleeves (option 'eccentric'): sit on the wheels in enlarged pad holes; a nut on the post clamps the flange
+    ecc_od=7.5, ecc_bore=4.1, ecc_e=1.0, ecc_hole=7.55, ecc_flange_d=10.0, ecc_flange_t=1.2,
 )
 X_STR = np.linspace(-P['e_to_e'] / 2, P['e_to_e'] / 2, 6)
 Y_STR = [P['post_line_comp'] - c for c in P['comp']]          # +Y toward neck
+XG = float(X_STR[3])
+YG_C = P['post_line_comp'] - (G_FLIP[0] + G_FLIP[1]) / 2       # insert axis, midway between the two G break points
+G_E = (G_FLIP[0] - G_FLIP[1]) / 2                              # ridge offset from the insert axis (0.5 mm)
 Z0 = P['base_top_at_stud'] + P['wheel_gap'] + P['wheel_t']      # bar bottom over the guitar top, at mid travel
 H_C = P['bridge_h'] - Z0                                        # crown height over the bar bottom, at x = 0
 def crown_z(x): return H_C - (P['radius'] - math.sqrt(P['radius'] ** 2 - x ** 2))
@@ -115,7 +128,8 @@ def build():
     cyl = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0, -50, H_C - R), gp_Dir(0, 1, 0)), R, 100).Shape()
     s = op(BRepAlgoAPI_Common, s, cyl)
     for sx in (-1, 1):
-        s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(sx * xs, 0, -1), gp_Dir(0, 0, 1)), P['post_hole'] / 2, 40).Shape())
+        hole = P['ecc_hole'] if ECC else P['post_hole']
+        s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(sx * xs, 0, -1), gp_Dir(0, 0, 1)), hole / 2, 40).Shape())
         if P['rocking']:   # flare from the pivot (z = 0) to the top of the pad
             r0 = P['post_hole'] / 2; ht = hb + 1.0; r1 = r0 + ht * math.tan(math.radians(P['flare_angle']))
             s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCone(gp_Ax2(gp_Pnt(sx * xs, 0, 0), gp_Dir(0, 0, 1)), r0, r1, ht).Shape())
@@ -127,8 +141,53 @@ def build():
     for x, d, nd in zip(X_STR, GAUGE, NOTCH_D):
         za = crown_z(x) - nd; zt = crown_z(x) + 2.0; w = (zt - za) * math.tan(_ha)
         s = op(BRepAlgoAPI_Cut, s, prism([(x, -W, za), (x + w, -W, zt), (x - w, -W, zt)], (0, 2 * W, 0)))
+    if GINSERT:   # double-D bore through the bar under the G string, plus an M2 set screw from the front face
+        s = op(BRepAlgoAPI_Cut, s, prism([(x, y, -1) for x, y in double_d(XG, YG_C, P['g_d'] / 2 + P['g_fit'], P['g_flats'] / 2 + P['g_fit'])], (0, 0, 40)))
+        s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(XG, W, hb / 2), gp_Dir(0, -1, 0)), P['g_ss_tap'] / 2, W - YG_C).Shape())
     u = ShapeUpgrade_UnifySameDomain(s, True, True, True); u.Build()
     return u.Shape()
+
+def double_d(cx, cy, r, hf, n=48):
+    """circle of radius r with two flats at x = cx +/- hf (keys the insert to 0 or 180 degrees)"""
+    pts = []
+    for k in range(n):
+        a = 2 * math.pi * k / n; x, y = r * math.cos(a), r * math.sin(a)
+        pts.append((cx + max(-hf, min(hf, x)), cy + y))
+    return pts
+
+def g_insert():
+    """reversible G insert, in the bar's frame as installed for a WOUND G (ridge toward the neck); turn it 180 deg for PLAIN"""
+    W = P['bar_w']; t = math.tan(math.radians(P['flank_angle']))
+    yc = YG_C + G_E; zt = crown_z(XG) + 0.6; yl, yr = yc - P['land'] / 2, yc + P['land'] / 2
+    zl = zt - (yl + W / 2) * t; zr = zt - (W / 2 - yr) * t
+    sec = [(-W / 2, 0), (W / 2, 0), (W / 2, max(zr, 0)), (yr, zt), (yl, zt), (-W / 2, max(zl, 0))]
+    s = prism([(XG - 5, y, z) for y, z in sec], (10, 0, 0))
+    R = P['radius']
+    s = op(BRepAlgoAPI_Common, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0, -50, H_C - R), gp_Dir(0, 1, 0)), R, 100).Shape())
+    nd = NOTCH_D[3]; za = crown_z(XG) - nd; ztop = crown_z(XG) + 2.0; w = (ztop - za) * math.tan(_ha)
+    s = op(BRepAlgoAPI_Cut, s, prism([(XG, -W, za), (XG + w, -W, ztop), (XG - w, -W, ztop)], (0, 2 * W, 0)))
+    s = op(BRepAlgoAPI_Common, s, prism([(x, y, 0) for x, y in double_d(XG, YG_C, P['g_d'] / 2, P['g_flats'] / 2)], (0, 0, 40)))
+    u = ShapeUpgrade_UnifySameDomain(s, True, True, True); u.Build()
+    return u.Shape()
+
+def ecc_sleeve():
+    """eccentric sleeve, local frame: outer axis at the origin, post bore offset ecc_e toward -Y; flange on top with
+    12 index notches (30 deg apart) for repeatable settings"""
+    hb = P['body_h']; ro, rf = P['ecc_od'] / 2, P['ecc_flange_d'] / 2
+    s = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1)), ro, hb).Shape()
+    s = op(BRepAlgoAPI_Fuse, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0, 0, hb), gp_Dir(0, 0, 1)), rf, P['ecc_flange_t']).Shape())
+    s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(0, -P['ecc_e'], -1), gp_Dir(0, 0, 1)), P['ecc_bore'] / 2, hb + 5).Shape())
+    for k in range(12):
+        a = math.radians(30 * k); ca, sa = math.cos(a), math.sin(a)
+        tri = [(rf * ca - 0.6 * ca - 0.25 * sa, rf * sa - 0.6 * sa + 0.25 * ca), (rf * ca + 1 * ca, rf * sa + 1 * sa), (rf * ca - 0.6 * ca + 0.25 * sa, rf * sa - 0.6 * sa - 0.25 * ca)]
+        s = op(BRepAlgoAPI_Cut, s, prism([(x, y, hb + P['ecc_flange_t'] - 0.4) for x, y in tri], (0, 0, 1)))
+    u = ShapeUpgrade_UnifySameDomain(s, True, True, True); u.Build()
+    return u.Shape()
+
+def save_part(shape, name):
+    assert BRepCheck_Analyzer(shape).IsValid(), name
+    w = STEPControl_Writer(); w.Transfer(shape, STEPControl_AsIs); w.Write(os.path.join(OUT, name + '.step'))
+    BRepMesh_IncrementalMesh(shape, 0.02, False, 0.15, True); StlAPI_Writer().Write(shape, os.path.join(OUT, name + '.stl'))
 
 def main():
     s = build(); assert BRepCheck_Analyzer(s).IsValid()
@@ -141,6 +200,13 @@ def main():
                strings={n: dict(x=round(float(x), 2), break_y=round(y, 2), comp_past_scale=c, crown_z=round(crown_z(x), 2), gauge_in=g, notch_depth=round(nd, 2))
                         for n, x, y, c, g, nd in zip(STRINGS, X_STR, Y_STR, P['comp'], P['gauges_in'], NOTCH_D)},
                params={k: (round(v, 3) if isinstance(v, float) else v) for k, v in P.items()})
+    if GINSERT:
+        save_part(g_insert(), 'juris_c75_bridge_top_g_insert')
+        rep['g_insert'] = dict(axis=[round(XG, 2), round(YG_C, 2)], ridge_offset=G_E, comp_plain=G_FLIP[0], comp_wound=G_FLIP[1],
+                               note='as installed in the STEP: wound G (ridge toward the neck); turn 180 deg for plain G')
+    if ECC:
+        save_part(ecc_sleeve(), 'juris_c75_bridge_top_ecc_sleeve')
+        rep['eccentric'] = dict(offset=P['ecc_e'], range='+/-1 mm fore-aft per end (with up to 1 mm side shift at 0/180 deg)')
     json.dump(rep, open(os.path.join(OUT, 'report.json'), 'w'), indent=1)
     drawing(); preview()
     print(json.dumps({k: rep[k] for k in ('material', 'mass_g', 'bar_bottom_over_top', 'crown_over_bar_bottom_centre')}))
@@ -201,6 +267,9 @@ def drawing():
     for i, (n, x, y, c) in enumerate(zip(STRINGS, X_STR, Y_STR, P['comp'])):
         txt(f'{n:<8} {x:+7.2f}   {y:+6.2f}                      {c:4.1f}              {crown_z(x):6.2f}     .{int(round(P["gauges_in"][i] * 1000)):03d}     {NOTCH_D[i]:.2f}', (-xo, ty - 4.5 * (i + 1)), 2.4)
     notes = [f'JURIS C-75 BRIDGE TOP  -  MATERIAL: {MAT["name"]}  -  FINISH: {MAT["finish"]}',
+             *([f'G INSERT: DOUBLE-D BORE {P["g_d"] + 2 * P["g_fit"]:.3f} DIA x {P["g_flats"] + 2 * P["g_fit"]:.3f} ACROSS FLATS, THRU, AXIS AT X {XG:+.2f} Y {YG_C:+.2f}; INSERT {P["g_d"]:.3f} x {P["g_flats"]:.3f} (+0/-0.01). M2 SET SCREW FROM FRONT FACE.',
+                f'G INSERT RIDGE {G_E} OFF ITS AXIS: TOWARD NECK = WOUND G ({G_FLIP[1]} PAST SCALE); TURNED 180 DEG = PLAIN G ({G_FLIP[0]} PAST SCALE).'] if GINSERT else []),
+             *([f'ECCENTRIC SLEEVES: PAD HOLES {P["ecc_hole"]} THRU. SLEEVE {P["ecc_od"]} OD x {P["body_h"]}, BORE {P["ecc_bore"]} OFFSET {P["ecc_e"]}; FLANGE {P["ecc_flange_d"]} x {P["ecc_flange_t"]} WITH 12 INDEX NOTCHES. LOCK WITH M4 NUT ON POST.'] if ECC else []),
              (f'ROCKING BAR: BOTTOM IS A {P["rock_angle"]:.0f} DEG-PER-SIDE V, PIVOT LINE THROUGH THE POST CENTERS; POST HOLES {P["post_hole"]} AT THE PIVOT, FLARED {P["flare_angle"]:.0f} DEG TO THE TOP' if P['rocking'] else 'FIXED BAR: FLAT BOTTOM'),
              f'2X {P["post_hole"]} THRU (M4 POST CLEARANCE) AT {P["stud_spacing"]:.0f} CTRS. CROWN FLANKS {P["flank_angle"]:.1f} DEG TO HORIZONTAL; {P["land"]} LAND AT EACH BREAK POINT',
              f'COMPENSATION + NOTCHES: {PS["label"]}. INTONATE AT SETUP BY FILING THE RIDGE FLANKS.',

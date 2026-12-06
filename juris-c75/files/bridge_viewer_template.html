@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juris bridge hardware: drawing set</title>
+<meta name="description" content="Juris compensated bar bridges: fixed and adjustable bars for 74 mm posts, and one-piece and adjustable bridges for offset thimbles. 3D models, compensation schedules and drawings.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: impersonal corporate engineering record, dry, exact.
+   IDEA: a drawing set. Fig. 1 is the selected bridge; the schedules are the record.
+   COLOUR and TYPE: white sheet, black ink, concrete planes, one signal red. Archivo.
+   LAYOUT: strict left edge, figure first, schedules below. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111110);--ink:light-dark(#111,#ecebe6);--mut:light-dark(#6b6a65,#9a9890);--pl:light-dark(#e6e5e0,#1d1d1b);--ln:light-dark(#111,#ecebe6);--hair:light-dark(#cfcdc6,#33322f);--red:#e4002b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,5vw,52px)/1.05 Archivo;font-stretch:112%;margin:0 0 10px;text-wrap:balance}
+h2{font:800 22px/1.2 Archivo;font-stretch:112%;margin:0 0 6px}
+.lede{max-width:66ch;color:var(--mut);margin:0}
+.top{border-top:6px solid var(--ln)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pick button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:56px;text-align:left}
+.pick button small{font-weight:500;font-size:12px;opacity:.8}
+.sheet{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:16px}
+.fig{position:relative;min-height:460px;background:var(--pl)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.figcap{position:absolute;left:14px;top:12px;right:14px;font-size:13px;color:var(--mut);pointer-events:none}
+.ctl{position:absolute;left:12px;bottom:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 14px Archivo;min-height:44px;padding:0 16px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[hidden]{display:none}
+.facts{display:grid;align-content:start}
+.fact{border-top:1.5px solid var(--ln);padding:12px 0}
+.fact b{display:block;font:800 clamp(28px,3.6vw,40px)/1.05 Archivo;font-variant-numeric:tabular-nums}
+.fact.code b{color:var(--red)}
+.fact p{margin:2px 0 0;font-size:15px}
+.fact span{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:700;border-bottom:1.5px solid var(--ln);padding:8px 8px 8px 0}
+td{border-bottom:1px solid var(--hair);padding:9px 8px 9px 0;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.on td{background:var(--pl)}
+.flag{display:inline-block;font-size:12px;background:var(--ink);color:var(--bg);padding:0 5px;margin-left:6px;white-space:nowrap}
+.files{list-style:none;padding:0;margin:10px 0 0;columns:2 280px;column-gap:40px}
+.files li{border-top:1px solid var(--hair);padding:9px 0;break-inside:avoid}
+.files a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.notes{columns:2 320px;column-gap:40px;font-size:15px}
+.notes p{margin:0 0 12px;break-inside:avoid}
+.muted{color:var(--mut);font-size:14px}
+@media(max-width:860px){.sheet{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:16px}.fig{min-height:380px}}
+@media(max-width:600px){table{font-size:13px}}
+</style></head><body>
+
+<section class="band top">
+  <h1>Juris bridge hardware</h1>
+  <p class="lede">Four bridges drawn from one bar: a solid crown with a stepped ridge for each string, a V notch sized to its gauge, and flanks cut at the angle of the C-75's bevels. Two sit on 74 mm posts. Two drop into offset thimbles. Issued by the Office of Engineering.</p>
+  <div class="pick" id="pick" role="group" aria-label="Choose a bridge"></div>
+  <div class="sheet">
+    <div class="fig" id="fig">
+      <canvas id="cv" aria-label="3D model of the selected bridge. Drag to rotate, pinch or scroll to zoom."></canvas>
+      <div class="figcap" id="cap">Fig. 1</div>
+      <div class="ctl">
+        <button id="bEx" aria-pressed="false">Exploded</button>
+        <button id="bSpin" aria-pressed="true">Turntable</button>
+        <button id="bStr" aria-pressed="true">Strings</button>
+        <button id="bG" aria-pressed="false" hidden>G insert: wound</button>
+      </div>
+    </div>
+    <div class="facts" id="facts"></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Compensation</h2>
+  <p class="muted" id="compLede"></p>
+  <div style="overflow-x:auto"><table id="comp"><thead><tr><th>String</th><th class="n">Gauge</th><th class="n">Break point past scale (mm)</th><th class="n">Notch depth (mm)</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="band">
+  <h2>Schedule</h2>
+  <div style="overflow-x:auto"><table id="sched"><thead><tr><th>Designation</th><th>Mount</th><th>Adjustment</th><th class="n">Mass (g)</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="band">
+  <h2>Drawings and files</h2>
+  <p class="muted" id="filesLede"></p>
+  <ul class="files" id="files"></ul>
+</section>
+
+<section class="band">
+  <h2>Notes</h2>
+  <div class="notes">
+    <p>Break points are typical starting values. Each sits on its own ridge with material on both sides: filing the neck-side flank moves it back, filing the tail-side flank moves it forward. A floating base or the adjustable versions take up the remainder.</p>
+    <p>Notches are 60° V grooves cut with one engraving cutter. Each string seats about a third of its diameter. Sets one or two gauges either side of the target seat securely.</p>
+    <p>JPI-B2 carries the G string on a reversible insert. Ridge toward the neck: wound third. Turned 180°: plain third. The insert is keyed by two flats and locked by an M2 set screw from the front.</p>
+    <p>Eccentric sleeves turn on the posts and are clamped by a nut. Twelve index notches on each flange record a setting. Turning both moves the bar; turning one angles it.</p>
+    <p>Offset bridges rock in their thimbles with the vibrato, as the originals were drawn to. American Vintage thimbles take the legs shown. Other thimbles: measure before ordering.</p>
+    <p>Bars are machined from C360 brass and aged by hand. Masses are calculated from the models. Run 001 is numbered 001 to 010.</p>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+const DESIGNS=/*DESIGNS*/[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=DESIGNS[0],gWound=true;
+
+$('pick').innerHTML=DESIGNS.map(d=>`<button data-k="${d.key}" aria-pressed="false">${esc(d.code)}<small>${esc(d.name)}</small></button>`).join('');
+$('sched').querySelector('tbody').innerHTML=DESIGNS.map(d=>`<tr data-k="${d.key}"><td><b>${esc(d.code)}</b><br><span class="muted">${esc(d.name)}</span></td><td>${esc(d.mount)}</td><td>${esc(d.adjust)}</td><td class="n">${d.mass.toFixed(0)}</td><td>${esc(d.status)}</td></tr>`).join('');
+
+function renderText(){
+  const d=cur;
+  $('facts').innerHTML=[
+    ['code',d.code,d.name],['',d.mass.toFixed(0)+' g','Mass, '+d.material],['',d.radius,'Crown radius'],['',d.spacing.split(' (')[0].replace(' E to E',''),'String spacing, E to E'+(d.spacing.includes('(')?' ('+d.spacing.split('(')[1].replace(')',')').replace(' E to E',''):'')],
+  ].map(([c,b,s])=>`<div class="fact ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')+
+  `<div class="fact"><span>Mount</span><p>${esc(d.mount)}</p></div><div class="fact"><span>Adjustment</span><p>${esc(d.adjust)}</p></div><div class="fact"><span>Status</span><p>${esc(d.status)}</p></div>`;
+  $('compLede').textContent=`${d.code}: ${d.strings_label.toLowerCase().replace(/\bg\b/g,'G').replace(/\bw\b/g,'W')}, ${d.scale} scale.`+(d.gflip?` G insert set to ${gWound?'wound':'plain'}.`:'');
+  const names={E6:'Low E',A:'A',D:'D',G:'G',B:'B',E1:'High E'};
+  $('comp').querySelector('tbody').innerHTML=d.comp.map(([k,c,g,nd])=>{
+    let cc=c,note='';
+    if(d.gflip&&k==='G'){cc=gWound?d.gflip.wound:d.gflip.plain;note=`<span class="flag">${gWound?'wound':'plain'}</span>`;}
+    return `<tr><td>${names[k]||k}${note}</td><td class="n">.${String(Math.round(g*1000)).padStart(3,'0')}</td><td class="n">${cc.toFixed(1)}</td><td class="n">${nd.toFixed(2)}</td></tr>`;}).join('');
+  $('filesLede').textContent=`${d.code}. STEP files for machining; drawings carry dimensions, tolerances and hardware.`;
+  $('files').innerHTML=d.files.map(([a,h])=>`<li><a href="${esc(h)}" download>${esc(a)}</a></li>`).join('');
+  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===d.key)));
+  document.querySelectorAll('#sched tbody tr').forEach(t=>t.classList.toggle('on',t.dataset.k===d.key));
+  $('bG').hidden=!d.gflip;$('bG').textContent='G insert: '+(gWound?'wound':'plain');$('bG').setAttribute('aria-pressed',String(!gWound));
+  $('cap').textContent=`Fig. 1 · ${d.code}, ${d.name.toLowerCase()} · drag to rotate`;
+}
+renderText();
+
+const fig=$('fig'),cv=$('cv');
+const fail=m=>fig.insertAdjacentHTML('beforeend','<p style="position:absolute;inset:auto 14px 70px;color:var(--mut)">'+m+'</p>');
+let api={load(){}};
+if(!window.THREE||!THREE.GLTFLoader){fail('3D view unavailable in this browser.');}
+else{
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.outputEncoding=THREE.sRGBEncoding;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,1,4000);
+const oc=new THREE.OrbitControls(cam,cv);oc.enableDamping=true;oc.minDistance=60;oc.maxDistance=900;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;oc.autoRotate=!reduce;oc.autoRotateSpeed=0.9;
+if(reduce)$('bSpin').setAttribute('aria-pressed','false');
+if(THREE.RoomEnvironment){const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new THREE.RoomEnvironment(),0.04).texture;}
+S.add(new THREE.HemisphereLight(0xffffff,0x8a8780,0.5));
+const dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(120,220,160);S.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,0.25);dl2.position.set(-160,-40,-120);S.add(dl2);
+// material per node prefix: [colour, roughness, metalness]
+const MAT={bar:[0xb48a45,0.32,1],g_insert:[0xc79a52,0.3,1],base:[0x3a1f14,0.65,0],wheel:[0xc9ccce,0.25,1],post:[0xb9bcbe,0.3,1],
+  sleeve:[0xc9a24a,0.3,1],nut:[0xb9bcbe,0.3,1],plate:[0xbfc3c5,0.38,1],leg:[0xb48a45,0.35,1],thimble:[0x9fa3a6,0.35,1],
+  screw:[0x2a2a2a,0.4,0.6],screwhead:[0x2a2a2a,0.4,0.6],intonation:[0x2a2a2a,0.4,0.6],strings:[0x8e9092,0.3,1]};
+// exploded offsets (three.js frame, mm): Y up, +Z toward the tailpiece
+const EX={bar:[0,16,0],g_insert:[0,32,0],sleeve:[0,26,0],nut:[0,38,0],wheel:[0,6,0],base:[0,-8,0],strings:[0,46,0],
+  plate:[0,0,0],leg:[0,-14,0],thimble:[0,-30,0],screw:[0,-24,0],screwhead:[0,8,0],intonation:[0,0,14]};
+const root=new THREE.Group();S.add(root);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(150,64),new THREE.MeshStandardMaterial({color:0x9a988f,roughness:1,transparent:true,opacity:0.16}));floor.rotation.x=-Math.PI/2;S.add(floor);
+let nodes=[],ex=0,exT=0,model=null,gNode=null,gRot=0,gRotT=0,showStr=true;
+const key=n=>{const m=/^([a-z_]+?)(_[bt])?$/.exec(n);return m?m[1]:n;};
+api.load=d=>{if(model){root.remove(model);model=null;}nodes=[];gNode=null;
+  new THREE.GLTFLoader().load(d.glb,g=>{model=g.scene;
+    model.traverse(o=>{if(!o.isMesh)return;const nm=(o.name||o.parent&&o.parent.name||'').replace(/_\d+$/,'');const k=key(nm);
+      const m=MAT[k]||[0x888888,0.6,0];
+      o.material=new THREE.MeshStandardMaterial({color:new THREE.Color(m[0]).convertSRGBToLinear(),roughness:m[1],metalness:m[2],flatShading:true,side:THREE.DoubleSide,envMapIntensity:m[2]>0.5?1.0:0.4});
+      o.userData.k=k;o.userData.base=o.position.clone();nodes.push(o);if(k==='g_insert'){gNode=o;o.userData.r0=o.rotation.y;}if(k==='strings')o.visible=showStr;});
+    root.add(model);root.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(model),c=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
+    floor.position.y=box.min.y-0.5;oc.target.copy(c);
+    const L=Math.max(sz.x,sz.z)*1.25+40;cam.position.set(c.x+L*0.62,c.y+L*0.48,c.z+L*0.78);cam.near=1;cam.updateProjectionMatrix();
+    gRot=gRotT=gWound?0:Math.PI;place();
+  },undefined,()=>fail('Could not load the 3D model.'));};
+const place=()=>{for(const o of nodes){const d=EX[o.userData.k]||[0,0,0];o.position.set(o.userData.base.x+d[0]*ex,o.userData.base.y+d[1]*ex,o.userData.base.z+d[2]*ex);}
+  if(gNode)gNode.rotation.y=gNode.userData.r0+gRot;};
+$('bEx').addEventListener('click',e=>{exT=exT?0:1;e.currentTarget.setAttribute('aria-pressed',String(!!exT));if(reduce){ex=exT;place();}});
+$('bSpin').addEventListener('click',e=>{oc.autoRotate=!oc.autoRotate;e.currentTarget.setAttribute('aria-pressed',String(oc.autoRotate));});
+$('bStr').addEventListener('click',e=>{showStr=!showStr;e.currentTarget.setAttribute('aria-pressed',String(showStr));for(const o of nodes)if(o.userData.k==='strings')o.visible=showStr;});
+api.flip=()=>{gRotT=gWound?0:Math.PI;if(reduce){gRot=gRotT;place();}};
+const size=()=>{const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};
+new ResizeObserver(size).observe(fig);size();
+const loop=()=>{let ch=false;if(Math.abs(exT-ex)>0.001){ex+=(exT-ex)*0.12;ch=true;}if(Math.abs(gRotT-gRot)>0.001){gRot+=(gRotT-gRot)*0.1;ch=true;}if(ch)place();oc.update();R.render(S,cam);requestAnimationFrame(loop);};
+loop();
+}
+const select=k=>{cur=DESIGNS.find(d=>d.key===k)||DESIGNS[0];renderText();api.load(cur);history.replaceState(null,'','#'+cur.key);};
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)select(b.dataset.k);});
+$('sched').addEventListener('click',e=>{const t=e.target.closest('tr[data-k]');if(t){select(t.dataset.k);$('fig').scrollIntoView({behavior:'smooth',block:'center'});}});
+$('bG').addEventListener('click',()=>{gWound=!gWound;renderText();api.flip&&api.flip();});
+select((location.hash||'').slice(1));
+addEventListener('hashchange',()=>{const k=(location.hash||'').slice(1);if(k&&k!==cur.key)select(k);});
+</script>
+</body></html>
