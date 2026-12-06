@@ -1,0 +1,95 @@
+{
+ "units": "mm",
+ "material": "6061-T6 ALUMINUM",
+ "preset": "w11",
+ "preset_label": ".011 SETS, WOUND G (11-50, .022W G); SUITS 10s-13s",
+ "mass_g": 24.6,
+ "bar_bottom_over_top": 15.34,
+ "crown_over_bar_bottom_centre": 13.08,
+ "strings": {
+  "E6": {
+   "x": -26.2,
+   "break_y": -1.8,
+   "comp_past_scale": 4.3,
+   "crown_z": 11.95,
+   "gauge_in": 0.05,
+   "notch_depth": 1.08
+  },
+  "A": {
+   "x": -15.72,
+   "break_y": -1.0,
+   "comp_past_scale": 3.5,
+   "crown_z": 12.67,
+   "gauge_in": 0.04,
+   "notch_depth": 0.86
+  },
+  "D": {
+   "x": -5.24,
+   "break_y": -0.4,
+   "comp_past_scale": 2.9,
+   "crown_z": 13.03,
+   "gauge_in": 0.03,
+   "notch_depth": 0.65
+  },
+  "G": {
+   "x": 5.24,
+   "break_y": -0.1,
+   "comp_past_scale": 2.6,
+   "crown_z": 13.03,
+   "gauge_in": 0.022,
+   "notch_depth": 0.47
+  },
+  "B": {
+   "x": 15.72,
+   "break_y": -0.5,
+   "comp_past_scale": 3.0,
+   "crown_z": 12.67,
+   "gauge_in": 0.015,
+   "notch_depth": 0.32
+  },
+  "E1": {
+   "x": 26.2,
+   "break_y": 0.9,
+   "comp_past_scale": 1.6,
+   "crown_z": 11.95,
+   "gauge_in": 0.011,
+   "notch_depth": 0.24
+  }
+ },
+ "params": {
+  "scale": 628.65,
+  "post_line_comp": 2.5,
+  "comp": [
+   4.3,
+   3.5,
+   2.9,
+   2.6,
+   3.0,
+   1.6
+  ],
+  "e_to_e": 52.4,
+  "radius": 304.8,
+  "stud_spacing": 74.0,
+  "post_hole": 4.4,
+  "bridge_h": 28.42,
+  "base_top_at_stud": 10.64,
+  "wheel_gap": 1.5,
+  "wheel_t": 3.2,
+  "bar_w": 9.5,
+  "pad_af": 14.0,
+  "body_h": 8.5,
+  "land": 0.8,
+  "flank_angle": 37.088,
+  "crown_overhang": 3.0,
+  "gauges_in": [
+   0.05,
+   0.04,
+   0.03,
+   0.022,
+   0.015,
+   0.011
+  ],
+  "notch_angle": 60.0,
+  "notch_seat": 0.35
+ }
+}

@@ -1,14 +1,15 @@
 """Juris C-75 bridge top: one-piece compensated bar (Compton-style) for the Juris bridge base.
 
 Sits on two M4 thumbwheels at the base's 74 mm stud spacing. The crown follows the C-75's 12" fingerboard radius and
-steps for intonation per string, with "typical" values for a 24.75" scale strung with flatwound .012s and a plain
-.020 G. Each break point sits on a ridge with material either side, so setup can move it: file the neck-side flank
+steps for intonation per string, from a string preset (default: .011 sets with a plain G, which covers roughly
+9s to 13s; see PRESETS). Each break point sits on a ridge with material either side, so setup can move it: file the neck-side flank
 to move it back, the tail-side flank to move it forward.
 
 Juris details: octagonal pads over the posts (the insignia's angles) and crown flanks cut at the body's bevel angle
 (37.1 deg), so the top reads with the bevelled base and the body.
 
-Run: python bridge_top.py [brass|stainless|6061]  ->  bridge_top/  (STEP, STL, dimensioned DXF + PDF, preview PNG)
+Run: python bridge_top.py [brass|stainless|6061] [p11|w11|flats12p]  ->  bridge_top/<preset>/<material>/
+(STEP, STL, dimensioned DXF + PDF, preview PNG). Default: brass, p11.
 Units mm. Origin: centre of the bar on its bottom face, on the post line. X across the strings (bass -, treble +),
 +Y toward the neck, Z up."""
 import math, os, sys, json
@@ -16,18 +17,27 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MATERIAL = sys.argv[1] if len(sys.argv) > 1 else 'brass'
+PRESET = sys.argv[2] if len(sys.argv) > 2 else 'p11'
+# string presets (low E .. high E): gauges in inches, and break point past the scale length in mm (typical starting
+# values for a 24.75" scale; finish by filing the ridge flanks at setup). Notches and compensation sit mid-range at .011,
+# so one bridge covers roughly 9s to 13s; the plain/wound G step is the one thing a single pattern can't straddle.
+PRESETS = {
+    'p11': dict(label='.011 SETS, PLAIN G (11-49, .018 G); SUITS 9s-13s', gauges_in=[0.049, 0.038, 0.028, 0.018, 0.014, 0.011], comp=[4.3, 3.5, 2.9, 3.6, 3.0, 1.6]),
+    'w11': dict(label='.011 SETS, WOUND G (11-50, .022W G); SUITS 10s-13s', gauges_in=[0.050, 0.040, 0.030, 0.022, 0.015, 0.011], comp=[4.3, 3.5, 2.9, 2.6, 3.0, 1.6]),
+    'flats12p': dict(label='.012 FLATWOUNDS, PLAIN .020 G (THE C-75 PROTOTYPE)', gauges_in=[0.052, 0.042, 0.032, 0.020, 0.016, 0.012], comp=[4.5, 3.7, 3.1, 3.9, 3.1, 1.5]),
+}
+PS = PRESETS[PRESET]
 MAT = {'brass': dict(name='C360 BRASS', density=8.50e-3, finish='TUMBLE OR BRUSH; LEAVE UNPLATED TO AGE'),
        'stainless': dict(name='303 STAINLESS', density=8.00e-3, finish='TUMBLE TO MATCH THE TAILPIECE'),
        '6061': dict(name='6061-T6 ALUMINUM', density=2.70e-3, finish='BEAD BLAST OR TUMBLE')}[MATERIAL]
-OUT = os.path.join(HERE, 'bridge_top', '' if MATERIAL == 'brass' else MATERIAL); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(HERE, 'bridge_top', PRESET, MATERIAL); os.makedirs(OUT, exist_ok=True)
 
 STRINGS = ['E6', 'A', 'D', 'G', 'B', 'E1']
 P = dict(
     scale=628.65,            # 24.75"
     post_line_comp=2.5,      # post line sits this far past the scale length (as in the C-75 model)
-    # break point past the scale length, per string (low E .. high E): typical for .012 flats with a plain .020 G
-    comp=[4.5, 3.7, 3.1, 3.9, 3.1, 1.5],
-    e_to_e=52.4,             # outer string centres at the bridge (as in the C-75 model)
+    comp=PS['comp'],         # break point past the scale length, per string (low E .. high E), from the preset
+    e_to_e=52.4,             # outer string centres: standard tune-o-matic 2-1/16" (as in the C-75 model)
     radius=304.8,            # 12"
     stud_spacing=74.0, post_hole=4.4,           # M4 posts, clearance
     bridge_h=28.42,          # string height over the guitar top at the centre (C-75 model)
@@ -41,7 +51,7 @@ P = dict(
     crown_overhang=3.0,      # crown runs this far past the outer strings
     # string notches: 60 deg V (one engraving cutter does all six), deep enough that each string sits this fraction of
     # its diameter below the land
-    gauges_in=[0.052, 0.042, 0.032, 0.020, 0.016, 0.012],   # low E .. high E; Stringjoy .012 flats, plain .020 G (check your set)
+    gauges_in=PS['gauges_in'],
     notch_angle=60.0, notch_seat=0.35,
 )
 X_STR = np.linspace(-P['e_to_e'] / 2, P['e_to_e'] / 2, 6)
@@ -111,7 +121,7 @@ def main():
     BRepMesh_IncrementalMesh(s, 0.03, False, 0.15, True)
     StlAPI_Writer().Write(s, os.path.join(OUT, 'juris_c75_bridge_top.stl'))
     g = GProp_GProps(); BRepGProp.VolumeProperties_s(s, g)
-    rep = dict(units='mm', material=MAT['name'], mass_g=round(g.Mass() * MAT['density'], 1),
+    rep = dict(units='mm', material=MAT['name'], preset=PRESET, preset_label=PS['label'], mass_g=round(g.Mass() * MAT['density'], 1),
                bar_bottom_over_top=round(Z0, 2), crown_over_bar_bottom_centre=round(H_C, 2),
                strings={n: dict(x=round(float(x), 2), break_y=round(y, 2), comp_past_scale=c, crown_z=round(crown_z(x), 2), gauge_in=g, notch_depth=round(nd, 2))
                         for n, x, y, c, g, nd in zip(STRINGS, X_STR, Y_STR, P['comp'], P['gauges_in'], NOTCH_D)},
@@ -168,7 +178,7 @@ def drawing():
         txt(f'{n:<8} {x:+7.2f}   {y:+6.2f}                      {c:4.1f}              {crown_z(x):6.2f}     .{int(round(P["gauges_in"][i] * 1000)):03d}     {NOTCH_D[i]:.2f}', (-xo, ty - 4.5 * (i + 1)), 2.4)
     notes = [f'JURIS C-75 BRIDGE TOP  -  MATERIAL: {MAT["name"]}  -  FINISH: {MAT["finish"]}',
              f'2X {P["post_hole"]} THRU (M4 POST CLEARANCE) AT {P["stud_spacing"]:.0f} CTRS. CROWN FLANKS {P["flank_angle"]:.1f} DEG TO HORIZONTAL; {P["land"]} LAND AT EACH BREAK POINT',
-             'BREAK POINTS: TYPICAL FOR .012 FLATWOUND, PLAIN .020 G. INTONATE AT SETUP BY FILING THE RIDGE FLANKS.',
+             f'COMPENSATION + NOTCHES: {PS["label"]}. INTONATE AT SETUP BY FILING THE RIDGE FLANKS.',
              f'STRING NOTCHES: {P["notch_angle"]:.0f} DEG INCLUDED V, DEPTHS PER TABLE FROM THE LAND, RUN ALONG Y THROUGH THE CROWN (ONE ENGRAVING CUTTER)',
              'UNITS MM. ORIGIN: BAR BOTTOM, CENTRE, ON POST LINE. BREAK SHARP EDGES 0.2 MAX EXCEPT THE CROWN LANDS']
     for i, n in enumerate(notes): txt(n, (-xo, ty - 36 - 5 * i), 2.4)
@@ -197,7 +207,7 @@ def preview():
     fig, axs = plt.subplots(3, 1, figsize=(9, 9), dpi=150)
     for ax, (t, mesh, el, az, z, c) in zip(axs, views):
         ax.imshow(BB._render(mesh, el, az, zoom=z, center=c), cmap='gray', vmin=0, vmax=1); ax.set_axis_off(); ax.set_title(t, fontsize=9)
-    fig.suptitle(f'Juris C-75 bridge top: {MAT["name"].lower()}, 12" radius, compensated for flats with a plain G', fontsize=10)
+    fig.suptitle(f'Juris C-75 bridge top: {MAT["name"].lower()}, 12" radius, {PS["label"].lower()}', fontsize=9)
     plt.tight_layout(); plt.savefig(os.path.join(OUT, 'juris_c75_bridge_top.png'), facecolor='white'); plt.close(fig)
 
 if __name__ == '__main__':

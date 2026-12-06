@@ -1,6 +1,8 @@
 {
  "units": "mm",
  "material": "C360 BRASS",
+ "preset": "flats12p",
+ "preset_label": ".012 FLATWOUNDS, PLAIN .020 G (THE C-75 PROTOTYPE)",
  "mass_g": 77.1,
  "bar_bottom_over_top": 15.34,
  "crown_over_bar_bottom_centre": 13.08,
