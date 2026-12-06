@@ -3,7 +3,7 @@
  "material": "C360 BRASS",
  "preset": "p11",
  "preset_label": ".011 SETS, PLAIN G (11-49, .018 G); SUITS 9s-13s",
- "mass_g": 77.2,
+ "mass_g": 75.0,
  "bar_bottom_over_top": 15.34,
  "crown_over_bar_bottom_centre": 13.08,
  "strings": {
@@ -71,6 +71,9 @@
   "radius": 304.8,
   "stud_spacing": 74.0,
   "post_hole": 4.4,
+  "rocking": true,
+  "rock_angle": 4.0,
+  "flare_angle": 5.0,
   "bridge_h": 28.42,
   "base_top_at_stud": 10.64,
   "wheel_gap": 1.5,

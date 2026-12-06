@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461380.7257060185
+2461380.8925810186
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461380.7257060185
+2461380.8925810186
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-11F
+144
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{BC29247D-D080-436E-86EB-0D682DAFD761}
+{AF70F372-F2C6-42C8-8107-C581F312B7BE}
   9
 $VERSIONGUID
   2
-{96862BDB-DBBF-4E8D-8ECF-08081C412E30}
+{8744BBD1-3497-4D30-B6FB-2884CC1FB04C}
   9
 $EXTNAMES
 290
@@ -3205,7 +3205,7 @@ ACAD
   0
 APPID
   5
-11C
+141
 330
 3
 100
@@ -3219,7 +3219,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-11D
+142
 330
 3
 100
@@ -4921,7 +4921,7 @@ BLOCK_RECORD
 100
 AcDbSymbolTable
  70
-11
+13
   0
 BLOCK_RECORD
   5
@@ -5134,6 +5134,46 @@ AcDbSymbolTableRecord
 AcDbBlockTableRecord
   2
 *D6
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+115
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*D7
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+124
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*D8
 340
 0
  70
@@ -6888,6 +6928,486 @@ ENDBLK
 102
 330
 100
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+116
+330
+115
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*D7
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*D7
+  1
+
+  0
+LINE
+  5
+118
+330
+115
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+77.0
+ 20
+-0.31051231639542703
+ 30
+0.0
+ 11
+77.0
+ 21
+-7.0
+ 31
+0.0
+  0
+LINE
+  5
+119
+330
+115
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+91.0
+ 20
+-0.31051231639542703
+ 30
+0.0
+ 11
+91.0
+ 21
+-7.0
+ 31
+0.0
+  0
+INSERT
+  5
+11A
+330
+115
+100
+AcDbEntity
+  8
+DIM
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+77.0
+ 20
+-6.0
+ 30
+0.0
+ 41
+1.8
+ 42
+1.8
+ 50
+180.0
+  0
+INSERT
+  5
+11C
+330
+115
+100
+AcDbEntity
+  8
+DIM
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+91.0
+ 20
+-6.0
+ 30
+0.0
+ 41
+1.8
+ 42
+1.8
+  0
+LINE
+  5
+11E
+330
+115
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+77.0
+ 20
+-6.0
+ 30
+0.0
+ 11
+91.0
+ 21
+-6.0
+ 31
+0.0
+  0
+MTEXT
+  5
+11F
+330
+115
+100
+AcDbEntity
+  8
+DIM
+100
+AcDbMText
+ 10
+84.0
+ 20
+-4.3
+ 30
+0.0
+ 40
+2.2
+ 71
+5
+  1
+14
+  7
+OpenSansCondensed-Light
+  0
+POINT
+  5
+120
+330
+115
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+77.0
+ 20
+-6.0
+ 30
+0.0
+  0
+POINT
+  5
+121
+330
+115
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+77.0
+ 20
+0.4894876836045729
+ 30
+0.0
+  0
+POINT
+  5
+122
+330
+115
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+91.0
+ 20
+0.4894876836045729
+ 30
+0.0
+  0
+ENDBLK
+  5
+117
+330
+115
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+125
+330
+124
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*D8
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*D8
+  1
+
+  0
+LINE
+  5
+127
+330
+124
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+81.05634636002965
+ 20
+9.3
+ 30
+0.0
+ 11
+81.05634636002965
+ 21
+14.5
+ 31
+0.0
+  0
+LINE
+  5
+128
+330
+124
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+86.94365363997035
+ 20
+9.3
+ 30
+0.0
+ 11
+86.94365363997035
+ 21
+14.5
+ 31
+0.0
+  0
+INSERT
+  5
+129
+330
+124
+100
+AcDbEntity
+  8
+DIM
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+81.05634636002965
+ 20
+13.5
+ 30
+0.0
+ 41
+1.8
+ 42
+1.8
+ 50
+180.0
+  0
+INSERT
+  5
+12B
+330
+124
+100
+AcDbEntity
+  8
+DIM
+100
+AcDbBlockReference
+  2
+_ARCHTICK
+ 10
+86.94365363997035
+ 20
+13.5
+ 30
+0.0
+ 41
+1.8
+ 42
+1.8
+  0
+LINE
+  5
+12D
+330
+124
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+81.05634636002965
+ 20
+13.5
+ 30
+0.0
+ 11
+86.94365363997035
+ 21
+13.5
+ 31
+0.0
+  0
+MTEXT
+  5
+12E
+330
+124
+100
+AcDbEntity
+  8
+DIM
+100
+AcDbMText
+ 10
+84.0
+ 20
+16.2
+ 30
+0.0
+ 40
+2.2
+ 71
+5
+  1
+5.89
+  7
+OpenSansCondensed-Light
+  0
+POINT
+  5
+12F
+330
+124
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+81.05634636002965
+ 20
+13.5
+ 30
+0.0
+  0
+POINT
+  5
+130
+330
+124
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+81.05634636002965
+ 20
+8.5
+ 30
+0.0
+  0
+POINT
+  5
+131
+330
+124
+100
+AcDbEntity
+  8
+Defpoints
+100
+AcDbPoint
+ 10
+86.94365363997035
+ 20
+8.5
+ 30
+0.0
+  0
+ENDBLK
+  5
+126
+330
+124
 100
 AcDbEntity
   8
@@ -8741,9 +9261,361 @@ AcDbText
  73
 2
   0
-TEXT
+LWPOLYLINE
   5
 110
+330
+17
+100
+AcDbEntity
+  8
+OUTLINE
+100
+AcDbPolyline
+ 90
+5
+ 70
+1
+ 10
+77.0
+ 20
+0.4894876836045729
+ 10
+84.0
+ 20
+0.0
+ 10
+91.0
+ 20
+0.4894876836045729
+ 10
+91.0
+ 20
+8.5
+ 10
+77.0
+ 20
+8.5
+  0
+LWPOLYLINE
+  5
+111
+330
+17
+100
+AcDbEntity
+  8
+HIDDEN
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+81.8
+ 20
+0.0
+ 10
+81.05634636002965
+ 20
+8.5
+  0
+LWPOLYLINE
+  5
+112
+330
+17
+100
+AcDbEntity
+  8
+HIDDEN
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+86.2
+ 20
+0.0
+ 10
+86.94365363997035
+ 20
+8.5
+  0
+LINE
+  5
+113
+330
+17
+100
+AcDbEntity
+  8
+CENTER
+100
+AcDbLine
+ 10
+84.0
+ 20
+-3.0
+ 30
+0.0
+ 11
+84.0
+ 21
+12.5
+ 31
+0.0
+  0
+DIMENSION
+  5
+114
+330
+17
+100
+AcDbEntity
+  8
+DIM
+100
+AcDbDimension
+280
+0
+  2
+*D7
+  3
+EZDXF
+ 10
+77.0
+ 20
+-6.0
+ 30
+0.0
+ 11
+84.0
+ 21
+-4.3
+ 31
+0.0
+ 70
+32
+ 71
+5
+  1
+<>
+100
+AcDbAlignedDimension
+ 13
+77.0
+ 23
+0.4894876836045729
+ 33
+0.0
+ 14
+91.0
+ 24
+0.4894876836045729
+ 34
+0.0
+ 50
+0.0
+100
+AcDbRotatedDimension
+1001
+ACAD
+1000
+DSTYLE
+1002
+{
+1070
+140
+1040
+2.2
+1070
+41
+1040
+1.8
+1070
+42
+1040
+0.8
+1070
+44
+1040
+1.0
+1070
+271
+1070
+2
+1070
+147
+1040
+0.6
+1070
+144
+1040
+1.0
+1002
+}
+  0
+DIMENSION
+  5
+123
+330
+17
+100
+AcDbEntity
+  8
+DIM
+100
+AcDbDimension
+280
+0
+  2
+*D8
+  3
+EZDXF
+ 10
+81.05634636002965
+ 20
+13.5
+ 30
+0.0
+ 11
+84.0
+ 21
+16.2
+ 31
+0.0
+ 70
+32
+ 71
+5
+  1
+<>
+100
+AcDbAlignedDimension
+ 13
+81.05634636002965
+ 23
+8.5
+ 33
+0.0
+ 14
+86.94365363997035
+ 24
+8.5
+ 34
+0.0
+ 50
+0.0
+100
+AcDbRotatedDimension
+1001
+ACAD
+1000
+DSTYLE
+1002
+{
+1070
+140
+1040
+2.2
+1070
+41
+1040
+1.8
+1070
+42
+1040
+0.8
+1070
+44
+1040
+1.0
+1070
+271
+1070
+2
+1070
+147
+1040
+0.6
+1070
+144
+1040
+1.0
+1002
+}
+  0
+TEXT
+  5
+132
+330
+17
+100
+AcDbEntity
+  8
+TEXT
+100
+AcDbText
+ 10
+77.0
+ 20
+-14.0
+ 30
+0.0
+ 40
+2.2
+  1
+PAD SECTION: V BOTTOM 4 DEG EACH SIDE,
+ 11
+77.0
+ 21
+-14.0
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+TEXT
+  5
+133
+330
+17
+100
+AcDbEntity
+  8
+TEXT
+100
+AcDbText
+ 10
+77.0
+ 20
+-18.0
+ 30
+0.0
+ 40
+2.2
+  1
+HOLE 4.4 AT PIVOT, 5 DEG FLARE UP
+ 11
+77.0
+ 21
+-18.0
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+TEXT
+  5
+134
 330
 17
 100
@@ -8775,7 +9647,7 @@ AcDbText
   0
 TEXT
   5
-111
+135
 330
 17
 100
@@ -8807,7 +9679,7 @@ AcDbText
   0
 TEXT
   5
-112
+136
 330
 17
 100
@@ -8839,7 +9711,7 @@ AcDbText
   0
 TEXT
   5
-113
+137
 330
 17
 100
@@ -8871,7 +9743,7 @@ AcDbText
   0
 TEXT
   5
-114
+138
 330
 17
 100
@@ -8903,7 +9775,7 @@ AcDbText
   0
 TEXT
   5
-115
+139
 330
 17
 100
@@ -8935,7 +9807,7 @@ AcDbText
   0
 TEXT
   5
-116
+13A
 330
 17
 100
@@ -8967,7 +9839,7 @@ AcDbText
   0
 TEXT
   5
-117
+13B
 330
 17
 100
@@ -8999,7 +9871,7 @@ AcDbText
   0
 TEXT
   5
-118
+13C
 330
 17
 100
@@ -9012,6 +9884,38 @@ AcDbText
 -44.0
  20
 -81.0
+ 30
+0.0
+ 40
+2.4
+  1
+ROCKING BAR: BOTTOM IS A 4 DEG-PER-SIDE V, PIVOT LINE THROUGH THE POST CENTERS; POST HOLES 4.4 AT THE PIVOT, FLARED 5 DEG TO THE TOP
+ 11
+-44.0
+ 21
+-81.0
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+TEXT
+  5
+13D
+330
+17
+100
+AcDbEntity
+  8
+TEXT
+100
+AcDbText
+ 10
+-44.0
+ 20
+-86.0
  30
 0.0
  40
@@ -9021,7 +9925,7 @@ AcDbText
  11
 -44.0
  21
--81.0
+-86.0
  31
 0.0
 100
@@ -9031,7 +9935,7 @@ AcDbText
   0
 TEXT
   5
-119
+13E
 330
 17
 100
@@ -9043,7 +9947,7 @@ AcDbText
  10
 -44.0
  20
--86.0
+-91.0
  30
 0.0
  40
@@ -9053,7 +9957,7 @@ COMPENSATION + NOTCHES: .011 SETS, PLAIN G (11-49, .018 G); SUITS 9s-13s. INTONA
  11
 -44.0
  21
--86.0
+-91.0
  31
 0.0
 100
@@ -9063,7 +9967,7 @@ AcDbText
   0
 TEXT
   5
-11A
+13F
 330
 17
 100
@@ -9075,7 +9979,7 @@ AcDbText
  10
 -44.0
  20
--91.0
+-96.0
  30
 0.0
  40
@@ -9085,7 +9989,7 @@ STRING NOTCHES: 60 DEG INCLUDED V, DEPTHS PER TABLE FROM THE LAND, RUN ALONG Y T
  11
 -44.0
  21
--91.0
+-96.0
  31
 0.0
 100
@@ -9095,7 +9999,7 @@ AcDbText
   0
 TEXT
   5
-11B
+140
 330
 17
 100
@@ -9107,17 +10011,17 @@ AcDbText
  10
 -44.0
  20
--96.0
+-101.0
  30
 0.0
  40
 2.4
   1
-UNITS MM. ORIGIN: BAR BOTTOM, CENTRE, ON POST LINE. BREAK SHARP EDGES 0.2 MAX EXCEPT THE CROWN LANDS
+UNITS MM. ORIGIN: BAR BOTTOM, CENTER, ON POST LINE. BREAK SHARP EDGES 0.2 MAX EXCEPT THE CROWN LANDS
  11
 -44.0
  21
--96.0
+-101.0
  31
 0.0
 100
@@ -10215,7 +11119,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-11E
+143
   0
 DICTIONARYVAR
   5
@@ -10227,7 +11131,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-06T01:25:01.430154+00:00
+1.4.5 @ 2026-12-06T05:25:19.484350+00:00
   0
 VISUALSTYLE
   5
@@ -10931,7 +11835,7 @@ X-Ray
   0
 DICTIONARYVAR
   5
-11E
+143
 330
 2D
 100
@@ -10939,7 +11843,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-06T01:25:01.503991+00:00
+1.4.5 @ 2026-12-06T05:25:19.539397+00:00
   0
 ENDSEC
   0

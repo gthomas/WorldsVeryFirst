@@ -5,12 +5,16 @@ steps for intonation per string, from a string preset (default: .011 sets with a
 9s to 13s; see PRESETS). Each break point sits on a ridge with material either side, so setup can move it: file the neck-side flank
 to move it back, the tail-side flank to move it forward.
 
+Rocking bar by default (for Bigsby guitars, fine without one): a shallow V bottom pivots on the wheels along a
+line through the post centers, and the post holes flare upward so the tilt clears the posts. Set rocking=False for a
+fixed bar with a flat bottom.
+
 Juris details: octagonal pads over the posts (the insignia's angles) and crown flanks cut at the body's bevel angle
 (37.1 deg), so the top reads with the bevelled base and the body.
 
-Run: python bridge_top.py [brass|stainless|6061] [p11|w11|flats12p]  ->  bridge_top/<preset>/<material>/
+Run: python bridge_top.py [brass|stainless|6061] [p11|w11|flats12p] [fixed]  ->  bridge_top/<preset>/<material>[-fixed]/
 (STEP, STL, dimensioned DXF + PDF, preview PNG). Default: brass, p11.
-Units mm. Origin: centre of the bar on its bottom face, on the post line. X across the strings (bass -, treble +),
+Units mm. Origin: center of the bar on its bottom face, on the post line. X across the strings (bass -, treble +),
 +Y toward the neck, Z up."""
 import math, os, sys, json
 import numpy as np
@@ -18,6 +22,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 MATERIAL = sys.argv[1] if len(sys.argv) > 1 else 'brass'
 PRESET = sys.argv[2] if len(sys.argv) > 2 else 'p11'
+FIXED = len(sys.argv) > 3 and sys.argv[3] == 'fixed'   # third arg 'fixed': flat-bottomed, non-rocking bar
 # string presets (low E .. high E): gauges in inches, and break point past the scale length in mm (typical starting
 # values for a 24.75" scale; finish by filing the ridge flanks at setup). Notches and compensation sit mid-range at .011,
 # so one bridge covers roughly 9s to 13s; the plain/wound G step is the one thing a single pattern can't straddle.
@@ -30,17 +35,20 @@ PS = PRESETS[PRESET]
 MAT = {'brass': dict(name='C360 BRASS', density=8.50e-3, finish='TUMBLE OR BRUSH; LEAVE UNPLATED TO AGE'),
        'stainless': dict(name='303 STAINLESS', density=8.00e-3, finish='TUMBLE TO MATCH THE TAILPIECE'),
        '6061': dict(name='6061-T6 ALUMINUM', density=2.70e-3, finish='BEAD BLAST OR TUMBLE')}[MATERIAL]
-OUT = os.path.join(HERE, 'bridge_top', PRESET, MATERIAL); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(HERE, 'bridge_top', PRESET, MATERIAL + ('-fixed' if FIXED else '')); os.makedirs(OUT, exist_ok=True)
 
 STRINGS = ['E6', 'A', 'D', 'G', 'B', 'E1']
 P = dict(
     scale=628.65,            # 24.75"
     post_line_comp=2.5,      # post line sits this far past the scale length (as in the C-75 model)
     comp=PS['comp'],         # break point past the scale length, per string (low E .. high E), from the preset
-    e_to_e=52.4,             # outer string centres: standard tune-o-matic 2-1/16" (as in the C-75 model)
+    e_to_e=52.4,             # outer string centers: standard tune-o-matic 2-1/16" (as in the C-75 model)
     radius=304.8,            # 12"
-    stud_spacing=74.0, post_hole=4.4,           # M4 posts, clearance
-    bridge_h=28.42,          # string height over the guitar top at the centre (C-75 model)
+    stud_spacing=74.0, post_hole=4.4,           # M4 posts, clearance (at the pivot)
+    rocking=not FIXED,       # rocking bar (default): V bottom pivots on the wheels, post holes flare toward the top
+    rock_angle=4.0,          # V bottom: each half rises this many degrees from the pivot line, so the bar tilts +/- this
+    flare_angle=5.0,         # post holes open by this half-angle from the pivot (bottom) upward, so tilt clears the posts
+    bridge_h=28.42,          # string height over the guitar top at the center (C-75 model)
     base_top_at_stud=10.64,  # Juris base height at the studs (bridge_base.py)
     wheel_gap=1.5, wheel_t=3.2,                 # wheel above the base, wheel thickness: sets the bar's mid-travel height
     bar_w=9.5,               # front-back depth of the bar between the pads
@@ -67,7 +75,7 @@ NOTCH_D = [d * P['notch_seat'] + (d / 2 / math.sin(_ha) - d / 2) for d in GAUGE]
 
 from OCP.gp import gp_Pnt, gp_Vec, gp_Ax2, gp_Dir
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakePolygon, BRepBuilderAPI_MakeFace
-from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism, BRepPrimAPI_MakeCylinder
+from OCP.BRepPrimAPI import BRepPrimAPI_MakePrism, BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakeCone
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse, BRepAlgoAPI_Common
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.StlAPI import StlAPI_Writer
@@ -108,6 +116,13 @@ def build():
     s = op(BRepAlgoAPI_Common, s, cyl)
     for sx in (-1, 1):
         s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(sx * xs, 0, -1), gp_Dir(0, 0, 1)), P['post_hole'] / 2, 40).Shape())
+        if P['rocking']:   # flare from the pivot (z = 0) to the top of the pad
+            r0 = P['post_hole'] / 2; ht = hb + 1.0; r1 = r0 + ht * math.tan(math.radians(P['flare_angle']))
+            s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCone(gp_Ax2(gp_Pnt(sx * xs, 0, 0), gp_Dir(0, 0, 1)), r0, r1, ht).Shape())
+    if P['rocking']:       # shallow V bottom: pivot line along X through the post centers (z = 0), rising to front and back
+        ta = math.tan(math.radians(P['rock_angle'])); Y = P['pad_af']; L = xs + P['pad_af']
+        for sy in (-1, 1):
+            s = op(BRepAlgoAPI_Cut, s, prism([(-L, 0, 0), (-L, sy * Y, Y * ta), (-L, sy * Y, -1), (-L, 0, -1)], (2 * L, 0, 0)))
     # string notches: V channels along Y through the crown
     for x, d, nd in zip(X_STR, GAUGE, NOTCH_D):
         za = crown_z(x) - nd; zt = crown_z(x) + 2.0; w = (zt - za) * math.tan(_ha)
@@ -171,16 +186,26 @@ def drawing():
     dim((-xo, oy - W / 2), (-xo, oy + W / 2), (-xo - 6, oy), 90)
     m.add_line((-xo - 2, oy), (xo + 2, oy), dxfattribs={'layer': 'CENTER'})
     txt('PLAN  -  STEPPED LINE = STRING BREAK POINTS; +Y TOWARD NECK', (-xo, oy + W / 2 + 26), 3.2)
+    if P['rocking']:   # section through a pad, at a post center (YZ), to the right of the elevation
+        ox = xo + 40; ha = P['pad_af'] / 2; ta = math.tan(math.radians(P['rock_angle'])); r0 = P['post_hole'] / 2
+        r1 = r0 + hb * math.tan(math.radians(P['flare_angle']))
+        pl([(ox - ha, ha * ta), (ox, 0), (ox + ha, ha * ta), (ox + ha, hb), (ox - ha, hb)])
+        pl([(ox - r0, 0), (ox - r1, hb)], 'HIDDEN', False); pl([(ox + r0, 0), (ox + r1, hb)], 'HIDDEN', False)
+        m.add_line((ox, -3), (ox, hb + 4), dxfattribs={'layer': 'CENTER'})
+        dim((ox - ha, ha * ta), (ox + ha, ha * ta), (ox, -6)); dim((ox - r1, hb), (ox + r1, hb), (ox, hb + 5))
+        txt(f'PAD SECTION: V BOTTOM {P["rock_angle"]:.0f} DEG EACH SIDE,', (ox - ha, -14), 2.2)
+        txt(f'HOLE {P["post_hole"]} AT PIVOT, {P["flare_angle"]:.0f} DEG FLARE UP', (ox - ha, -18), 2.2)
     # compensation table
     ty = -40
     txt('STRING   X        BREAK Y (FROM POST LINE)   COMP PAST SCALE   CROWN Z   GAUGE   NOTCH DEPTH', (-xo, ty), 2.4)
     for i, (n, x, y, c) in enumerate(zip(STRINGS, X_STR, Y_STR, P['comp'])):
         txt(f'{n:<8} {x:+7.2f}   {y:+6.2f}                      {c:4.1f}              {crown_z(x):6.2f}     .{int(round(P["gauges_in"][i] * 1000)):03d}     {NOTCH_D[i]:.2f}', (-xo, ty - 4.5 * (i + 1)), 2.4)
     notes = [f'JURIS C-75 BRIDGE TOP  -  MATERIAL: {MAT["name"]}  -  FINISH: {MAT["finish"]}',
+             (f'ROCKING BAR: BOTTOM IS A {P["rock_angle"]:.0f} DEG-PER-SIDE V, PIVOT LINE THROUGH THE POST CENTERS; POST HOLES {P["post_hole"]} AT THE PIVOT, FLARED {P["flare_angle"]:.0f} DEG TO THE TOP' if P['rocking'] else 'FIXED BAR: FLAT BOTTOM'),
              f'2X {P["post_hole"]} THRU (M4 POST CLEARANCE) AT {P["stud_spacing"]:.0f} CTRS. CROWN FLANKS {P["flank_angle"]:.1f} DEG TO HORIZONTAL; {P["land"]} LAND AT EACH BREAK POINT',
              f'COMPENSATION + NOTCHES: {PS["label"]}. INTONATE AT SETUP BY FILING THE RIDGE FLANKS.',
              f'STRING NOTCHES: {P["notch_angle"]:.0f} DEG INCLUDED V, DEPTHS PER TABLE FROM THE LAND, RUN ALONG Y THROUGH THE CROWN (ONE ENGRAVING CUTTER)',
-             'UNITS MM. ORIGIN: BAR BOTTOM, CENTRE, ON POST LINE. BREAK SHARP EDGES 0.2 MAX EXCEPT THE CROWN LANDS']
+             'UNITS MM. ORIGIN: BAR BOTTOM, CENTER, ON POST LINE. BREAK SHARP EDGES 0.2 MAX EXCEPT THE CROWN LANDS']
     for i, n in enumerate(notes): txt(n, (-xo, ty - 36 - 5 * i), 2.4)
     doc.saveas(os.path.join(OUT, 'juris_c75_bridge_top.dxf'))
     import matplotlib; matplotlib.use('Agg')
