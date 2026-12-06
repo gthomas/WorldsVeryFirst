@@ -1,0 +1,140 @@
+{
+ "units": "mm",
+ "body_material": "6061-T6 ALUMINUM",
+ "saddles": "C360 BRASS",
+ "preset": "p11",
+ "preset_label": ".010-.011 SETS, PLAIN G",
+ "mass_g": {
+  "body": 17.3,
+  "saddles": 28.4,
+  "total": 47.2
+ },
+ "travel_each_way": 2.2,
+ "saddle_width": 9.18,
+ "z0": 15.34,
+ "strings": {
+  "E6": {
+   "x": -26.2,
+   "nominal_break_y": -1.8,
+   "comp_past_scale": 4.3,
+   "crown_z": 11.95,
+   "gauge_in": 0.049,
+   "notch_depth": 1.06,
+   "range_past_scale": [
+    0.8,
+    5.2
+   ]
+  },
+  "A": {
+   "x": -15.72,
+   "nominal_break_y": -1.0,
+   "comp_past_scale": 3.5,
+   "crown_z": 12.67,
+   "gauge_in": 0.038,
+   "notch_depth": 0.82,
+   "range_past_scale": [
+    0.8,
+    5.2
+   ]
+  },
+  "D": {
+   "x": -5.24,
+   "nominal_break_y": -0.4,
+   "comp_past_scale": 2.9,
+   "crown_z": 13.03,
+   "gauge_in": 0.028,
+   "notch_depth": 0.6,
+   "range_past_scale": [
+    0.8,
+    5.2
+   ]
+  },
+  "G": {
+   "x": 5.24,
+   "nominal_break_y": -1.1,
+   "comp_past_scale": 3.6,
+   "crown_z": 13.03,
+   "gauge_in": 0.018,
+   "notch_depth": 0.39,
+   "range_past_scale": [
+    0.8,
+    5.2
+   ]
+  },
+  "B": {
+   "x": 15.72,
+   "nominal_break_y": -0.5,
+   "comp_past_scale": 3.0,
+   "crown_z": 12.67,
+   "gauge_in": 0.014,
+   "notch_depth": 0.3,
+   "range_past_scale": [
+    0.8,
+    5.2
+   ]
+  },
+  "E1": {
+   "x": 26.2,
+   "nominal_break_y": 0.9,
+   "comp_past_scale": 1.6,
+   "crown_z": 11.95,
+   "gauge_in": 0.011,
+   "notch_depth": 0.24,
+   "range_past_scale": [
+    0.8,
+    5.2
+   ]
+  }
+ },
+ "params": {
+  "post_line_comp": 2.5,
+  "comp": [
+   4.3,
+   3.5,
+   2.9,
+   3.6,
+   3.0,
+   1.6
+  ],
+  "gauges_in": [
+   0.049,
+   0.038,
+   0.028,
+   0.018,
+   0.014,
+   0.011
+  ],
+  "e_to_e": 52.4,
+  "radius": 304.8,
+  "stud_spacing": 74.0,
+  "post_hole": 4.4,
+  "lock_tap": 2.5,
+  "lock_z": 4.0,
+  "bridge_h": 28.42,
+  "base_top_at_stud": 10.64,
+  "wheel_gap": 1.5,
+  "wheel_t": 3.2,
+  "body_w": 16.0,
+  "body_h": 7.5,
+  "pad_af": 16.0,
+  "floor": 2.5,
+  "pocket_y": 11.0,
+  "pocket_comp": 3.0,
+  "rib": 1.2,
+  "bevel_angle": 37.088,
+  "bevel_drop": 2.0,
+  "saddle_len": 6.6,
+  "saddle_fit": 0.05,
+  "land": 0.8,
+  "flank_angle": 37.088,
+  "into_tap": 2.05,
+  "into_clear": 2.7,
+  "into_z": 4.6,
+  "into_depth": 5.0,
+  "clamp_tap": 1.6,
+  "clamp_slot_w": 2.3,
+  "clamp_depth": 4.0,
+  "notch_angle": 60.0,
+  "notch_seat": 0.35
+ }
+}

@@ -88,6 +88,27 @@ designs.append(dict(key='b2', code='JPI-B2', name='Bridge, adjustable bar', glb=
     files=[('Bar, STEP', D2 + 'juris_c75_bridge_top.step'), ('G insert, STEP', D2 + 'juris_c75_bridge_top_g_insert.step'),
            ('Eccentric sleeve, STEP', D2 + 'juris_c75_bridge_top_ecc_sleeve.step'), ('Drawing (PDF)', D2 + 'juris_c75_bridge_top_drawing.pdf')]))
 
+# ---------- JPI-T1: Juris tune-o-matic, six brass saddles, on the Juris base
+D5 = 'tom_bridge/p11/6061/'; r = rep(D5 + 'report.json'); pp = r['params']
+xs = [v['x'] for v in r['strings'].values()]; zs = [Z0 + v['crown_z'] - v['notch_depth'] for v in r['strings'].values()]
+gs = [v['gauge_in'] for v in r['strings'].values()]
+parts = base_parts(post_top=Z0 + pp['body_h'] + 1.0) + [('body', load(D5 + 'juris_tom_body.stl'), T(0, 0, Z0)), ('strings', strings(xs, zs, gs), T())]
+for n, x in zip(['e6', 'a', 'd', 'g', 'b', 'e1'], xs):
+    parts.append((f'saddle_{n}', load(D5 + f'juris_tom_saddle_{n.upper() if n not in ("a", "d", "g", "b") else n.upper()}.stl'), T(0, 0, Z0)))
+    sc = trimesh.creation.cylinder(radius=1.25, height=9, sections=12); sc.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    sc.apply_translation([x, -pp['body_w'] / 2 + 1.5, Z0 + pp['into_z']])
+    hd = trimesh.creation.cylinder(radius=2.2, height=1.6, sections=16); hd.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+    hd.apply_translation([x, -pp['body_w'] / 2 - 0.8, Z0 + pp['into_z']])
+    parts.append((f'intonation_{n}', trimesh.util.concatenate([sc, hd]), T()))
+sz = export('jpi_t1', parts)
+designs.append(dict(key='t1', code='JPI-T1', name='Bridge, six saddles', glb='jpi_t1.glb', size=sz, status='Drawing issued',
+    mount='M4 posts at 74 mm (2.9 in), thumbwheels; locked to the posts by set screws in the pad ends. Floating base or fixed posts',
+    adjust=f"Six brass saddles, each about {r['travel_each_way']:.1f} mm either way ({r['strings']['E6']['range_past_scale'][0]} to {r['strings']['E6']['range_past_scale'][1]} mm past scale): any gauge, wound or plain G. Screws from the back; clamped from below",
+    radius='12 in', spacing='52.4 mm (2-1/16 in) E to E', material='6061 body, C360 brass saddles', mass=r['mass_g']['total'], strings_label=r['preset_label'],
+    comp=[[k, v['comp_past_scale'], v['gauge_in'], v['notch_depth']] for k, v in r['strings'].items()], scale='24.75 in',
+    files=[('Body, STEP', D5 + 'juris_tom_body.step')] + [(f'Saddle, {lbl}, STEP', D5 + f'juris_tom_saddle_{k}.step') for k, lbl in
+           (('E6', 'low E'), ('A', 'A'), ('D', 'D'), ('G', 'G'), ('B', 'B'), ('E1', 'high E'))] + [('Drawing (PDF)', D5 + 'juris_tom_drawing.pdf')]))
+
 # ---------- thimbles for the offsets (American Vintage: about 8 mm inside, 19.5 mm deep, flush with the body)
 def thimbles(sp):
     out = []
