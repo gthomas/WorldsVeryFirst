@@ -46,4 +46,4 @@ The bottom is a shallow V (4° each side) whose pivot line runs through the post
 
 | Run | Files | Qty | Notes |
 |---|---|---|---|
-| 001 (ordered 2026-12-05) | `p11/brass-fixed/` | 10 | Fixed bar (flat bottom, straight 4.4 mm holes), C360 brass, .011 plain-G preset. Notches polished before sale; 8 for Reverb, numbered 001–010. |
+| 001 (ordered 2026-12-05) | `flats12p/brass-fixed/` | 10 | Fixed bar (flat bottom, straight 4.4 mm holes), C360 brass, .012 preset (flats, plain .020 G). Notches polished before sale; 8 for Reverb, numbered 001–010. |
