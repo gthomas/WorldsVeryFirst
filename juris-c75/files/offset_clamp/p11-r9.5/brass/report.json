@@ -1,0 +1,117 @@
+{
+ "units": "mm",
+ "bar_material": "C360 BRASS",
+ "preset": "p11",
+ "preset_label": ".010-.011 SETS, PLAIN G; SUITS 9s-12s",
+ "radius": "r9.5",
+ "thimbles": "AMERICAN VINTAGE (.312 IN ID), 73 MM",
+ "mass_g": {
+  "bar": 100.3,
+  "plate": 51.2,
+  "legs": 10.6,
+  "total": 162.1
+ },
+ "travel_each_end": 2.0,
+ "max_end_difference": 4.0,
+ "max_angle_deg": 2.6,
+ "height_range": 3.55,
+ "bar_y": -2.95,
+ "strings": {
+  "E6": {
+   "x": -26.25,
+   "break_y_from_leg_line": -4.3,
+   "comp": 4.3,
+   "gauge_in": 0.049,
+   "notch_depth": 1.06
+  },
+  "A": {
+   "x": -15.75,
+   "break_y_from_leg_line": -3.5,
+   "comp": 3.5,
+   "gauge_in": 0.038,
+   "notch_depth": 0.82
+  },
+  "D": {
+   "x": -5.25,
+   "break_y_from_leg_line": -2.9,
+   "comp": 2.9,
+   "gauge_in": 0.028,
+   "notch_depth": 0.6
+  },
+  "G": {
+   "x": 5.25,
+   "break_y_from_leg_line": -3.6,
+   "comp": 3.6,
+   "gauge_in": 0.018,
+   "notch_depth": 0.39
+  },
+  "B": {
+   "x": 15.75,
+   "break_y_from_leg_line": -3.0,
+   "comp": 3.0,
+   "gauge_in": 0.014,
+   "notch_depth": 0.3
+  },
+  "E1": {
+   "x": 26.25,
+   "break_y_from_leg_line": -1.6,
+   "comp": 1.6,
+   "gauge_in": 0.011,
+   "notch_depth": 0.24
+  }
+ },
+ "params": {
+  "comp": [
+   4.3,
+   3.5,
+   2.9,
+   3.6,
+   3.0,
+   1.6
+  ],
+  "gauges_in": [
+   0.049,
+   0.038,
+   0.028,
+   0.018,
+   0.014,
+   0.011
+  ],
+  "radius": 241.3,
+  "e_to_e": 52.5,
+  "t": 3.048,
+  "plate_x": 49.5,
+  "plate_front": 8.0,
+  "plate_back": -14.0,
+  "chamfer": 5.0,
+  "leg_spacing": 73.0,
+  "leg_tap": 3.3,
+  "clamp_tap": 2.5,
+  "bar_x": 48.5,
+  "bar_w": 15.0,
+  "bar_body": 8.0,
+  "crown_h": 12.0,
+  "land": 0.8,
+  "end_chamfer": 4.0,
+  "flank_angle": 37.088,
+  "crown_overhang": 2.0,
+  "notch_angle": 60.0,
+  "notch_seat": 0.35,
+  "travel": 2.0,
+  "clamp_x": 44.0,
+  "clamp_slot_w": 3.4,
+  "stud_relief_x": [
+   33.0,
+   40.0
+  ],
+  "stud_relief_d": 3.6,
+  "key_slot_w": 2.8,
+  "leg_d": 7.6,
+  "foot_len": 12.0,
+  "stud_d": 4.0,
+  "stud_len": 6.6,
+  "hex_af": 2.0,
+  "hex_depth": 2.5,
+  "height_range": 3.55
+ }
+}

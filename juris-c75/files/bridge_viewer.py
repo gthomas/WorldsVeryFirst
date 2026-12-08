@@ -176,6 +176,31 @@ designs.append(dict(key='o2', code='JPI-O2', name='Offset bridge, adjustable', g
            ('Plate, flat pattern (DXF)', D4 + 'juris_offset_plate_plate_flat.dxf'), ('Leg, STEP', D4 + 'juris_offset_plate_leg.step'),
            ('Drawing (PDF)', D4 + 'juris_offset_plate_drawing.pdf')]))
 
+# ---------- JPI-O3: clamped offset bridge (bar clamped flat to a flat plate)
+D7 = 'offset_clamp/p11-r9.5/brass/'; r = rep(D7 + 'report.json'); pp = r['params']
+lift = 4.0 + pp['t']   # plate top over the guitar top
+def crownz7(x): return pp['crown_h'] - (pp['radius'] - math.sqrt(pp['radius'] ** 2 - x ** 2))
+xs = [v['x'] for v in r['strings'].values()]; zs = [lift + crownz7(v['x']) - v['notch_depth'] for v in r['strings'].values()]
+gs = [v['gauge_in'] for v in r['strings'].values()]
+up = r['height_range'] / 2; shoulder = lift + up - pp['stud_len']
+leg7 = load(D7 + 'juris_offset_clamp_leg.stl')
+parts = thimbles(pp['leg_spacing']) + [('plate', load(D7 + 'juris_offset_clamp_plate.stl'), T(0, 0, lift)),
+         ('bar', load(D7 + 'juris_offset_clamp_bar.stl'), T(0, r['bar_y'], lift)), ('strings', strings(xs, zs, gs), T())]
+for sx in (-1, 1):
+    k = 'b' if sx < 0 else 't'; cx = sx * pp['clamp_x']; zb = lift + pp['bar_body']
+    parts.append((f'leg_{k}', leg7, T(sx * pp['leg_spacing'] / 2, 0, shoulder)))
+    parts.append((f'screwhead_{k}', trimesh.util.concatenate([cyl(2.85, 1.65, zb + 0.5, cx, r['bar_y']), tube(3.5, 1.6, 0.5, zb, cx, r['bar_y']),
+                                                               cyl(1.5, 12, zb - 11.5, cx, r['bar_y'], 16)]), T()))
+sz = export('jpi_o3', parts)
+designs.append(dict(key='o3', code='JPI-O3', name='Offset bridge, clamped', glb='jpi_o3.glb', size=sz, status='Drawing issued',
+    mount=f"Threaded legs at {pp['leg_spacing']:.0f} mm (2-7/8 in) in American Vintage thimbles; rocks with the vibrato. Bar clamped flat to a flat .120 in stainless plate",
+    adjust=f"Intonation: loosen two clamp screws, slide or angle the bar ({r['travel_each_end']:.0f} mm either way at each end, up to {r['max_angle_deg']} deg), tighten. Height: 2 mm hex through the bar, {r['height_range']:.1f} mm per side, strings on",
+    radius='9.5 in', spacing='52.5 mm E to E', material='C360 brass bar, 304 stainless plate', mass=r['mass_g']['total'], strings_label=r['preset_label'],
+    comp=[[k, v['comp'], v['gauge_in'], v['notch_depth']] for k, v in r['strings'].items()], scale='25.5 in',
+    files=[('Bar, STEP', D7 + 'juris_offset_clamp_bar.step'), ('Plate, STEP', D7 + 'juris_offset_clamp_plate.step'),
+           ('Plate, cut file (DXF)', D7 + 'juris_offset_clamp_plate.dxf'), ('Leg, STEP', D7 + 'juris_offset_clamp_leg.step'),
+           ('Drawing (PDF)', D7 + 'juris_offset_clamp_drawing.pdf')]))
+
 for d in designs:
     d['files'] = [(a, REL + b) for a, b in d['files']]
 html = open(F('bridge_viewer_template.html')).read().replace('/*DESIGNS*/[]', json.dumps(designs))
