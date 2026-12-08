@@ -88,6 +88,25 @@ designs.append(dict(key='b2', code='JPI-B2', name='Bridge, adjustable bar', glb=
     files=[('Bar, STEP', D2 + 'juris_c75_bridge_top.step'), ('G insert, STEP', D2 + 'juris_c75_bridge_top_g_insert.step'),
            ('Eccentric sleeve, STEP', D2 + 'juris_c75_bridge_top_ecc_sleeve.step'), ('Drawing (PDF)', D2 + 'juris_c75_bridge_top_drawing.pdf')]))
 
+# ---------- JPI-B3: fixed bar with slotted post holes and opposed grub screws, .011 preset
+D6 = 'bridge_top/p11/brass-fixed-slotted/'; r = rep(D6 + 'report.json'); sl = r['slotted']; pp = r['params']
+xs = [v['x'] for v in r['strings'].values()]; zs = [Z0 + v['crown_z'] - v['notch_depth'] for v in r['strings'].values()]
+gs = [v['gauge_in'] for v in r['strings'].values()]
+parts = base_parts() + [('bar', load(D6 + 'juris_c75_bridge_top.stl'), T(0, 0, Z0)), ('strings', strings(xs, zs, gs), T())]
+for sx in (-1, 1):
+    k = 'b' if sx < 0 else 't'; ha = pp['pad_af'] / 2; L = pp['grub_len']
+    for sy, nm in ((1, 'grubf'), (-1, 'grubr')):   # front (neck side) and rear grub screws, flush with the pad faces
+        g = trimesh.creation.cylinder(radius=1.5, height=L, sections=16); g.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        g.apply_translation([sx * 37, sy * (ha - L / 2), Z0 + pp['grub_z']]); parts.append((f'{nm}_{k}', g, T()))
+sz = export('jpi_b3', parts)
+designs.append(dict(key='b3', code='JPI-B3', name='Bridge, slotted bar', glb='jpi_b3.glb', size=sz, status='Drawing issued',
+    mount='Fixed bar on thumbwheels over M4 posts at 74 mm (2.9 in): drops onto any tune-o-matic posts. Slotted post holes, four M3 grub screws',
+    adjust=f"Either end moves {sl['travel_each_end']} mm fore or aft and locks: up to {sl['max_end_difference']} mm bass to treble ({sl['max_angle_deg']:.0f} deg). Opposed grub screws, 1.5 mm hex key, strings on",
+    radius='12 in', spacing='52.4 mm (2-1/16 in) E to E', material='C360 brass', mass=r['mass_g'], strings_label=r['preset_label'],
+    comp=[[k, v['comp_past_scale'], v['gauge_in'], v['notch_depth']] for k, v in r['strings'].items()], scale='24.75 in',
+    files=[('Bar, STEP', D6 + 'juris_c75_bridge_top.step'), ('Drawing (PDF)', D6 + 'juris_c75_bridge_top_drawing.pdf'),
+           ('Bar, .012 flats version, STEP', 'bridge_top/flats12p/brass-fixed-slotted/juris_c75_bridge_top.step')]))
+
 # ---------- JPI-T1: Juris tune-o-matic, six brass saddles, on the Juris base
 D5 = 'tom_bridge/p11/6061/'; r = rep(D5 + 'report.json'); pp = r['params']
 xs = [v['x'] for v in r['strings'].values()]; zs = [Z0 + v['crown_z'] - v['notch_depth'] for v in r['strings'].values()]

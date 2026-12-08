@@ -53,7 +53,7 @@ tr.on td{background:var(--pl)}
 
 <section class="band top">
   <h1>Juris bridge hardware</h1>
-  <p class="lede">Five bridges drawn from one bar: a solid crown with a stepped ridge for each string, a V notch sized to its gauge, and flanks cut at the angle of the C-75's bevels. Three sit on 74 mm posts. Two drop into offset thimbles. Issued by the Office of Engineering.</p>
+  <p class="lede">Six bridges drawn from one bar: a solid crown with a stepped ridge for each string, a V notch sized to its gauge, and flanks cut at the angle of the C-75's bevels. Four sit on 74 mm posts. Two drop into offset thimbles. Issued by the Office of Engineering.</p>
   <div class="pick" id="pick" role="group" aria-label="Choose a bridge"></div>
   <div class="sheet">
     <div class="fig" id="fig">
@@ -94,6 +94,7 @@ tr.on td{background:var(--pl)}
     <p>Notches are 60° V grooves cut with one engraving cutter. Each string seats about a third of its diameter. Sets one or two gauges either side of the target seat securely.</p>
     <p>JPI-B2 carries the G string on a reversible insert. Ridge toward the neck: wound third. Turned 180°: plain third. The insert is keyed by two flats and locked by an M2 set screw from the front.</p>
     <p>Eccentric sleeves turn on the posts and are clamped by a nut. Twelve index notches on each flange record a setting. Turning both moves the bar; turning one angles it.</p>
+    <p>JPI-B3 is the fixed bar with slotted post holes. Two grub screws per post, one front and one back, push that end along its slot and lock it. Set both ends to move the bar; set one to angle it, as a tilted tune-o-matic base would.</p>
     <p>Offset bridges rock in their thimbles with the vibrato, as the originals were drawn to. American Vintage thimbles take the legs shown. Other thimbles: measure before ordering.</p>
     <p>JPI-T1 puts the same crown on six brass saddles, each in its own pocket and clamped from below: no retaining wire, nothing loose. Intonation screws enter from the back, below the strings.</p>
     <p>Bars are machined from C360 brass and aged by hand. Masses are calculated from the models. Run 001 is numbered 001 to 010.</p>
@@ -152,10 +153,10 @@ const dl2=new THREE.DirectionalLight(0xffffff,0.25);dl2.position.set(-160,-40,-1
 // material per node prefix: [colour, roughness, metalness]
 const MAT={bar:[0xb48a45,0.32,1],body:[0xc4c7c9,0.35,1],saddle:[0xc79a52,0.3,1],g_insert:[0xc79a52,0.3,1],base:[0x3a1f14,0.65,0],wheel:[0xc9ccce,0.25,1],post:[0xb9bcbe,0.3,1],
   sleeve:[0xc9a24a,0.3,1],nut:[0xb9bcbe,0.3,1],plate:[0xbfc3c5,0.38,1],leg:[0xb48a45,0.35,1],thimble:[0x9fa3a6,0.35,1],
-  screw:[0x2a2a2a,0.4,0.6],screwhead:[0x2a2a2a,0.4,0.6],intonation:[0x2a2a2a,0.4,0.6],strings:[0x8e9092,0.3,1]};
+  screw:[0x2a2a2a,0.4,0.6],grubf:[0x2a2a2a,0.4,0.6],grubr:[0x2a2a2a,0.4,0.6],screwhead:[0x2a2a2a,0.4,0.6],intonation:[0x2a2a2a,0.4,0.6],strings:[0x8e9092,0.3,1]};
 // exploded offsets (three.js frame, mm): Y up, +Z toward the tailpiece
 const EX={bar:[0,16,0],body:[0,10,0],saddle:[0,24,0],g_insert:[0,32,0],sleeve:[0,26,0],nut:[0,38,0],wheel:[0,6,0],base:[0,-8,0],strings:[0,46,0],
-  plate:[0,0,0],leg:[0,-14,0],thimble:[0,-30,0],screw:[0,-24,0],screwhead:[0,8,0],intonation:[0,0,14]};
+  plate:[0,0,0],leg:[0,-14,0],thimble:[0,-30,0],screw:[0,-24,0],screwhead:[0,8,0],intonation:[0,0,14],grubf:[0,0,-12],grubr:[0,0,12]};
 const root=new THREE.Group();S.add(root);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(150,64),new THREE.MeshStandardMaterial({color:0x9a988f,roughness:1,transparent:true,opacity:0.16}));floor.rotation.x=-Math.PI/2;S.add(floor);
 let nodes=[],ex=0,exT=0,model=null,gNode=null,gRot=0,gRotT=0,showStr=true;

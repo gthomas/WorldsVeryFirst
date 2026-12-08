@@ -12,7 +12,8 @@ fixed bar with a flat bottom.
 Juris details: octagonal pads over the posts (the insignia's angles) and crown flanks cut at the body's bevel angle
 (37.1 deg), so the top reads with the bevelled base and the body.
 
-Run: python bridge_top.py [brass|stainless|6061] [p11|w11|flats12p] [fixed]  ->  bridge_top/<preset>/<material>[-fixed]/
+Run: python bridge_top.py [brass|stainless|6061] [p11|w11|flats12p] [fixed] [ginsert] [eccentric|slotted]
+  ->  bridge_top/<preset>/<material>[-fixed][-ginsert][-eccentric|-slotted]/
 (STEP, STL, dimensioned DXF + PDF, preview PNG). Default: brass, p11.
 Units mm. Origin: center of the bar on its bottom face, on the post line. X across the strings (bass -, treble +),
 +Y toward the neck, Z up."""
@@ -23,9 +24,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MATERIAL = sys.argv[1] if len(sys.argv) > 1 else 'brass'
 PRESET = sys.argv[2] if len(sys.argv) > 2 else 'p11'
 FLAGS = set(sys.argv[3:])   # any of: fixed (flat-bottomed, non-rocking bar), ginsert (reversible G insert),
-                            # eccentric (eccentric sleeves over fixed posts; implies fixed)
-GINSERT = 'ginsert' in FLAGS; ECC = 'eccentric' in FLAGS
-FIXED = 'fixed' in FLAGS or ECC
+                            # eccentric (eccentric sleeves over fixed posts; implies fixed),
+                            # slotted (slotted post holes + opposed grub screws to set and lock the angle; implies fixed)
+GINSERT = 'ginsert' in FLAGS; ECC = 'eccentric' in FLAGS; SLOT = 'slotted' in FLAGS
+assert not (ECC and SLOT), 'eccentric and slotted are alternatives'
+FIXED = 'fixed' in FLAGS or ECC or SLOT
 # string presets (low E .. high E): gauges in inches, and break point past the scale length in mm (typical starting
 # values for a 24.75" scale; finish by filing the ridge flanks at setup). Notches and compensation sit mid-range at .011,
 # so one bridge covers roughly 9s to 13s; the plain/wound G step is the one thing a single pattern can't straddle.
@@ -38,7 +41,7 @@ PS = PRESETS[PRESET]
 MAT = {'brass': dict(name='C360 BRASS', density=8.50e-3, finish='TUMBLE OR BRUSH; LEAVE UNPLATED TO AGE'),
        'stainless': dict(name='303 STAINLESS', density=8.00e-3, finish='TUMBLE TO MATCH THE TAILPIECE'),
        '6061': dict(name='6061-T6 ALUMINUM', density=2.70e-3, finish='BEAD BLAST OR TUMBLE')}[MATERIAL]
-_suffix = ''.join('-' + f for f in ('fixed', 'ginsert', 'eccentric') if f in FLAGS or (f == 'fixed' and FIXED))
+_suffix = ''.join('-' + f for f in ('fixed', 'ginsert', 'eccentric', 'slotted') if f in FLAGS or (f == 'fixed' and FIXED))
 OUT = os.path.join(HERE, 'bridge_top', PRESET, MATERIAL + _suffix); os.makedirs(OUT, exist_ok=True)
 # reversible G insert: break point past the scale for the two G settings (plain, wound) for each preset family
 G_FLIP = {'p11': (3.6, 2.6), 'w11': (3.6, 2.6), 'flats12p': (3.9, 2.9)}[PRESET]
@@ -71,7 +74,11 @@ P = dict(
     g_d=6.0, g_flats=5.0, g_fit=0.015, g_setscrew='M2', g_ss_tap=1.6,
     # eccentric sleeves (option 'eccentric'): sit on the wheels in enlarged pad holes; a nut on the post clamps the flange
     ecc_od=7.5, ecc_bore=4.1, ecc_e=1.0, ecc_hole=7.55, ecc_flange_d=10.0, ecc_flange_t=1.2,
+    # slotted post holes (option 'slotted'): each hole runs fore-aft so either end can move; two opposed M3 grub screws per
+    # pad (front and back faces, on the post axis) push the bar along the post and lock it
+    slot_travel=1.3, grub='M3', grub_tap=2.5, grub_len=5, grub_z=None,
 )
+if P['grub_z'] is None: P['grub_z'] = P['body_h'] / 2
 X_STR = np.linspace(-P['e_to_e'] / 2, P['e_to_e'] / 2, 6)
 Y_STR = [P['post_line_comp'] - c for c in P['comp']]          # +Y toward neck
 XG = float(X_STR[3])
@@ -130,6 +137,12 @@ def build():
     for sx in (-1, 1):
         hole = P['ecc_hole'] if ECC else P['post_hole']
         s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(sx * xs, 0, -1), gp_Dir(0, 0, 1)), hole / 2, 40).Shape())
+        if SLOT:   # stadium slot along Y, plus tapped grub holes in from the pad's front and back faces
+            a = P['slot_travel']; r = P['post_hole'] / 2
+            for sy in (-1, 1):
+                s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(sx * xs, sy * a, -1), gp_Dir(0, 0, 1)), r, 40).Shape())
+            s = op(BRepAlgoAPI_Cut, s, prism([(sx * xs - r, -a, -1), (sx * xs + r, -a, -1), (sx * xs + r, a, -1), (sx * xs - r, a, -1)], (0, 0, 40)))
+            s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(sx * xs, -P['pad_af'], P['grub_z']), gp_Dir(0, 1, 0)), P['grub_tap'] / 2, 2 * P['pad_af']).Shape())
         if P['rocking']:   # flare from the pivot (z = 0) to the top of the pad
             r0 = P['post_hole'] / 2; ht = hb + 1.0; r1 = r0 + ht * math.tan(math.radians(P['flare_angle']))
             s = op(BRepAlgoAPI_Cut, s, BRepPrimAPI_MakeCone(gp_Ax2(gp_Pnt(sx * xs, 0, 0), gp_Dir(0, 0, 1)), r0, r1, ht).Shape())
@@ -207,6 +220,11 @@ def main():
     if ECC:
         save_part(ecc_sleeve(), 'juris_c75_bridge_top_ecc_sleeve')
         rep['eccentric'] = dict(offset=P['ecc_e'], range='+/-1 mm fore-aft per end (with up to 1 mm side shift at 0/180 deg)')
+    if SLOT:
+        a = P['slot_travel']
+        rep['slotted'] = dict(travel_each_end=a, max_end_difference=round(2 * a, 2), max_angle_deg=round(math.degrees(math.atan2(2 * a, P['stud_spacing'])), 2),
+                              grub=f"{P['grub']} x {P['grub_len']} cup point (or brass tip), 4 per bridge", hex_key='1.5 mm',
+                              wall=round((P['pad_af'] - P['post_hole'] - 2 * a) / 2, 2))
     json.dump(rep, open(os.path.join(OUT, 'report.json'), 'w'), indent=1)
     drawing(); preview()
     print(json.dumps({k: rep[k] for k in ('material', 'mass_g', 'bar_bottom_over_top', 'crown_over_bar_bottom_centre')}))
@@ -240,7 +258,16 @@ def drawing():
     pts = []
     for sx in (-1, 1):
         oc = octagon(sx * xs, oy, P['pad_af']); pl(oc)
-        m.add_circle((sx * xs, oy), P['post_hole'] / 2, dxfattribs={'layer': 'OUTLINE'})
+        if SLOT:
+            a = P['slot_travel']; r = P['post_hole'] / 2; cx = sx * xs
+            m.add_arc((cx, oy + a), r, 0, 180, dxfattribs={'layer': 'OUTLINE'}); m.add_arc((cx, oy - a), r, 180, 360, dxfattribs={'layer': 'OUTLINE'})
+            m.add_line((cx - r, oy - a), (cx - r, oy + a), dxfattribs={'layer': 'OUTLINE'}); m.add_line((cx + r, oy - a), (cx + r, oy + a), dxfattribs={'layer': 'OUTLINE'})
+            rg = P['grub_tap'] / 2; ha = P['pad_af'] / 2
+            for y0, y1 in ((oy + a + r, oy + ha), (oy - ha, oy - a - r)):
+                m.add_line((cx - rg, y0), (cx - rg, y1), dxfattribs={'layer': 'HIDDEN'}); m.add_line((cx + rg, y0), (cx + rg, y1), dxfattribs={'layer': 'HIDDEN'})
+            if sx > 0: dim((cx + r, oy - a - r), (cx + r, oy + a + r), (cx + ha + 6, oy), 90)
+        else:
+            m.add_circle((sx * xs, oy), P['post_hole'] / 2, dxfattribs={'layer': 'OUTLINE'})
     pl([(-xs, oy - W / 2), (xs, oy - W / 2)], close=False); pl([(-xs, oy + W / 2), (xs, oy + W / 2)], close=False)
     edges = [X_STR[0] - P['crown_overhang']] + list((X_STR[:-1] + X_STR[1:]) / 2) + [X_STR[-1] + P['crown_overhang']]
     ridge = []
@@ -270,8 +297,10 @@ def drawing():
              *([f'G INSERT: DOUBLE-D BORE {P["g_d"] + 2 * P["g_fit"]:.3f} DIA x {P["g_flats"] + 2 * P["g_fit"]:.3f} ACROSS FLATS, THRU, AXIS AT X {XG:+.2f} Y {YG_C:+.2f}; INSERT {P["g_d"]:.3f} x {P["g_flats"]:.3f} (+0/-0.01). M2 SET SCREW FROM FRONT FACE.',
                 f'G INSERT RIDGE {G_E} OFF ITS AXIS: TOWARD NECK = WOUND G ({G_FLIP[1]} PAST SCALE); TURNED 180 DEG = PLAIN G ({G_FLIP[0]} PAST SCALE).'] if GINSERT else []),
              *([f'ECCENTRIC SLEEVES: PAD HOLES {P["ecc_hole"]} THRU. SLEEVE {P["ecc_od"]} OD x {P["body_h"]}, BORE {P["ecc_bore"]} OFFSET {P["ecc_e"]}; FLANGE {P["ecc_flange_d"]} x {P["ecc_flange_t"]} WITH 12 INDEX NOTCHES. LOCK WITH M4 NUT ON POST.'] if ECC else []),
+             *([f'SLOTTED POST HOLES: {P["post_hole"]} WIDE x {P["post_hole"] + 2 * P["slot_travel"]:.1f} LONG (ALONG Y), THRU, CENTERED ON THE POST LINE. +/-{P["slot_travel"]} TRAVEL EACH END.',
+                f'4X {P["grub"]} TAPPED ({P["grub_tap"]} DRILL) IN FROM THE PAD FRONT AND BACK FACES ON THE POST AXIS, Z {P["grub_z"]:.2f}, THRU TO THE SLOT. {P["grub"]} x {P["grub_len"]} CUP-POINT GRUB SCREWS: OPPOSED PAIRS SET AND LOCK EACH END.'] if SLOT else []),
              (f'ROCKING BAR: BOTTOM IS A {P["rock_angle"]:.0f} DEG-PER-SIDE V, PIVOT LINE THROUGH THE POST CENTERS; POST HOLES {P["post_hole"]} AT THE PIVOT, FLARED {P["flare_angle"]:.0f} DEG TO THE TOP' if P['rocking'] else 'FIXED BAR: FLAT BOTTOM'),
-             f'2X {P["post_hole"]} THRU (M4 POST CLEARANCE) AT {P["stud_spacing"]:.0f} CTRS. CROWN FLANKS {P["flank_angle"]:.1f} DEG TO HORIZONTAL; {P["land"]} LAND AT EACH BREAK POINT',
+             f'2X {P["post_hole"]} {"SLOT" if SLOT else "THRU"} (M4 POST CLEARANCE) AT {P["stud_spacing"]:.0f} CTRS. CROWN FLANKS {P["flank_angle"]:.1f} DEG TO HORIZONTAL; {P["land"]} LAND AT EACH BREAK POINT',
              f'COMPENSATION + NOTCHES: {PS["label"]}. INTONATE AT SETUP BY FILING THE RIDGE FLANKS.',
              f'STRING NOTCHES: {P["notch_angle"]:.0f} DEG INCLUDED V, DEPTHS PER TABLE FROM THE LAND, RUN ALONG Y THROUGH THE CROWN (ONE ENGRAVING CUTTER)',
              'UNITS MM. ORIGIN: BAR BOTTOM, CENTER, ON POST LINE. BREAK SHARP EDGES 0.2 MAX EXCEPT THE CROWN LANDS']
