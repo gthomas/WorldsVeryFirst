@@ -1,0 +1,18 @@
+{
+ "knob": {
+  "volume_mm3": 4058.0,
+  "brass_g": 34.5,
+  "stainless_g": 32.5,
+  "alu_g": 11.0,
+  "watertight": true,
+  "tris": 788
+ },
+ "tip": {
+  "volume_mm3": 625.1,
+  "brass_g": 5.3,
+  "stainless_g": 5.0,
+  "alu_g": 1.7,
+  "watertight": true,
+  "tris": 440
+ }
+}
