@@ -43,16 +43,17 @@ notes = (
  '<p class="note">One sheet of .063&nbsp;in 5052 aluminum, cut flat and folded four times: the top, a strap around the tail facet, and the back. '
  'The top also folds down 6&deg; along the mark\'s two long gutters, a faceted arch: a flat centre panel for the bridge, pickups and '
  'tailpiece, and two sloping wings for the controls and the port. The other seven facets are left open.</p>'
- '<p class="note">Inside, the gutters are the frame: spruce beams under the folds, spruce ribs on the cross gutters, so from the side '
- 'every frame end lands on a corner. A mahogany tail block sits inside the fold and a mahogany heel block takes the set neck. '
- 'There is no centre block: over the bridge the beams stand clear of the top, so a floating bridge drives it. The bridge pickup '
- 'hangs from a spruce rail in an oversize opening and never touches the moving top. Neck, pickups, bridge, controls and the '
- 'stainless tailpiece are the C-75\'s.</p>')
+ '<p class="note">Inside is one part: a chassis cut from a single 1-3/8&nbsp;in board of mahogany, a ladder of tail block, two beams '
+ 'under the gutter folds and a heel block. It is a flat profile with two shallow pockets, so it comes off a CNC in one setup. '
+ 'The mortise is cut through and the tenon lands on the back skin. Over the bridge the beams are pocketed 3&nbsp;mm clear of the top, '
+ 'so a floating bridge drives it. The bridge pickup hangs on a small bent aluminum bracket screwed to the beams\' inner faces, '
+ 'in an oversize opening, so it never touches the moving top. Neck, pickups, bridge, controls and the stainless tailpiece are the C-75\'s. '
+ 'Parts to make: the shell, the bracket, the chassis, the neck.</p>')
 s = re.sub(r'(<div class="lbl">Construction</div>\s*).*?(\s*</div>\s*<div class="blk">\s*<div class="lbl">Files</div>)',
            lambda m: m.group(1) + notes + m.group(2), s, count=1, flags=re.S)
 s = re.sub(r'(<div class="lbl">Files</div>\s*<ul[^>]*>).*?(</ul>)',
            lambda m: m.group(1) + ''.join('<li><a href="files/out_seal/%s">%s</a></li>' % (f, f) for f in
-                                         ('juris_seal.glb', 'juris_seal_flat.dxf', 'juris_seal_flat.png', 'report.json')) +
+                                         ('juris_seal.glb', 'juris_seal_flat.dxf', 'juris_seal_pickup_bracket_flat.dxf', 'juris_seal_chassis.dxf', 'juris_seal_chassis.png', 'report.json')) +
            '<li><a href="files/seal.py">seal.py</a></li>' + m.group(2), s, count=1, flags=re.S)
 
 # data
@@ -82,8 +83,9 @@ spec_js = r'''function renderSpec(){
     ['ok', 'One sheet, four bends', `Top, tail strap and back are one flat part, ${unit==='in' ? sh.flat_extent_in.join(' × ') + '"' : sh.flat_extent.map(Math.round).join(' × ') + ' mm'}. Two 90° bends at the tail and two ${b.wing_deg}° folds along the gutters, all the same way. Confirm the bend radius and K-factor for .063 5052 in SendCutSend's calculator; only the strap length depends on them.`],
     [ft.deflection_mm < 0.2 ? 'ok' : 'warn', 'The free top holds the bridge', `Over the ${fmt(ft.span_mm, 2)} free span the faceted top bends about ${fmt(ft.deflection_mm)} under an assumed ${ft.downforce_N} N of bridge downforce (simple-beam estimate). Flat, the same sheet would sag about ${fmt(ft.deflection_flat_mm)}: the gutter folds make it about ${Math.round(ft.I_mm4 / ft.I_flat_mm4)}× stiffer.`],
     [c.bridge_in_free_span ? 'ok' : 'warn', 'Floating bridge on a live top', 'No centre block: between the tail rib and the heel block the beams stand 2 mm clear of the top, so the trapeze tailpiece\'s downforce through the bridge drives the plate. The rosewood base\'s feet are fitted to the wing facets, as an archtop base is fitted to its arch.'],
-    [c.ring_clear_of_top ? 'ok' : 'warn', 'Bridge pickup off the plate', 'It hangs from a spruce rail between the beams, in an opening 2 mm bigger than its ring all round, so the moving top doesn\'t move it. The neck pickup sits on the heel block.'],
+    [c.ring_clear_of_top ? 'ok' : 'warn', 'Bridge pickup off the plate', 'It hangs on a bent .063 aluminum bracket (two 90° bends, cut with the shell) screwed to the chassis beams, in an opening 2 mm bigger than its ring all round, so the moving top doesn\'t move it. The neck pickup sits in the heel block.'],
     [c.port_in_bass_wing ? 'ok' : 'warn', 'Insignia port', 'The mark, cut through the bass wing between the ribs, as the soundport.'],
+    ['ok', 'One wooden part', `The chassis is a single ladder from a ${fmt(r.chassis.thickness, 3)} board, ${fmt(r.chassis.extent[0], 2)} × ${fmt(r.chassis.extent[1], 2)}: profile cut (mortise through), plus a ${fmt(r.chassis.pockets[0])} relief over the bridge zone and the neck pickup route.`],
     ['warn', 'Open sides', 'The wings are open-sided, so the pots, switches and their wiring show from the side; run the leads in channels along the beams. A live top feeds back sooner at volume, as archtops do.'],
   ];
   document.getElementById('checks').innerHTML = checks.map(([s,t,d]) => `<li><span class="dot ${s}"></span><span><b>${t}.</b> ${d}</span></li>`).join('');

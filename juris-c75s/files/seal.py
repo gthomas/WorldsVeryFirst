@@ -111,23 +111,51 @@ def interior():
         sp = sp - cut
     return sp
 
-def build_wood():
-    I = interior(); m = S['member'] / 2
-    zA, zB = Z0 + t, T + 5
-    beams = I ^ B.union([Sx.pr(box(x - m, Y0, x + m, L), zA, zB) for x in GUTTERS_X])
-    y0, y1 = S['free']
-    beams = beams - Sx.pr(box(-500, y0, 500, y1), T - t - S['beam_gap'] - 1.0, T + 5)     # clear of the top over the free span
-    ribs = I ^ B.union([Sx.pr(box(-W, y - m, W, y + m), zA, zB) for y in GUTTERS_Y])
-    tail = I ^ Sx.pr(box(-F + m, t, F - m, S['y_tail']), zA, zB)
-    heel = I ^ Sx.pr(box(-45.0, S['y_heel'], 45.0, L), zA, zB)
-    heel = heel - Sx.pr(Polygon(CG.MORTISE), CG.MORTISE_Z, T + 1) - Sx.pr(HOLE_PU_N, T - CG.ROUTE_D, T + 1)
-    # bridge pickup: rail between the beams (not touching either skin), pad up through the opening to carry the ring
-    py = CG.PU_BRIDGE[1]; rw = S['rail_w']
-    rail = Sx.pr(box(-F + m, py - rw / 2, F - m, py + rw / 2), T - CG.ROUTE_D - 8.0, T - t - S['beam_gap'] - 1.0)
-    pad = Sx.pr(Sx.rrect_poly(RING[0], RING[1], 3.0, CG.PU_BRIDGE), T - CG.ROUTE_D - 8.0, T)
-    pu = (rail + pad) - Sx.pr(Sx.rrect_poly(72.0, 39.0, 3.0, CG.PU_BRIDGE), T - CG.ROUTE_D, T + 1)
-    spruce = (beams + ribs + pu) - tail - heel
-    return spruce, tail, heel
+def chassis_profile():
+    """the chassis in plan: tail block, two beams and heel block as one ladder, all inside the flat centre panel"""
+    bw = S['member']
+    return unary_union([box(-F, Y0 + 0.5, F, S['y_tail']),                       # tail block (inside the fold)
+                        box(-F, Y0 + 0.5, -F + bw, L), box(F - bw, Y0 + 0.5, F, L), # beams, outer faces on the folds
+                        box(-F, S['y_heel'], F, L)]).intersection(POLY).difference(  # heel block, beam to beam
+                        box(-27.5, CG.MORTISE[0][1], 40.0, 1000))                        # mortise cut through (open to the treble cheek): the tenon lands on the back skin
+
+CHASSIS_POCKETS = lambda: [                                                       # (outline, depth from the chassis top)
+    (box(-F - 1, S['free'][0], F + 1, S['free'][1]), S['beam_gap'] + 1.0),       # beams clear of the top over the free span
+    (HOLE_PU_N, CG.ROUTE_D - t)]                                                   # neck pickup route
+
+def build_chassis():
+    """one part: cut from a single 1-3/8 in board, flat top and bottom, profile + three pockets from the top face"""
+    zA, zB = Z0 + t, T - t
+    ch = interior() ^ Sx.pr(chassis_profile(), zA, zB)
+    for g, d in CHASSIS_POCKETS():
+        ch = ch - Sx.pr(g, zB - d, T + 5)
+    return ch
+
+BRK = dict(t=0.063 * IN, deck_y=RING[1] + 4.0, clear=1.0, leg=18.0)
+def bracket_geometry():
+    """bridge pickup bracket: a 5052 U, deck under the floating ring, legs screwed to the beams' inner faces"""
+    xi = F - S['member']                                  # beam inner face
+    zt = T - t - BRK['clear']                             # deck top: 1 mm under the top skin
+    return xi, zt
+
+def build_bracket():
+    bt = BRK['t']; xi, zt = bracket_geometry(); y0, y1 = CG.PU_BRIDGE[1] - BRK['deck_y'] / 2, CG.PU_BRIDGE[1] + BRK['deck_y'] / 2
+    deck = Sx.pr(box(-xi, y0, xi, y1).difference(Sx.rrect_poly(72.0, 39.0, 3.0, CG.PU_BRIDGE)), zt - bt, zt)
+    legs = B.union([Sx.pr(box(sx * xi - (bt if sx > 0 else 0), y0, sx * xi + (0 if sx > 0 else bt), y1), zt - bt - BRK['leg'], zt) for sx in (-1, 1)])
+    return deck + legs
+
+def bracket_flat():
+    """flat pattern of the bracket (outer face = the face against the beams and under the ring)"""
+    bt = BRK['t']; xi, zt = bracket_geometry(); dy = BRK['deck_y']
+    ba = BA(math.pi / 2); deck_in = 2 * xi - 2 * bt - 2 * R      # straight of the deck between bends (inside)
+    leg_in = BRK['leg'] - R
+    x0 = -(deck_in / 2 + ba + leg_in)
+    body = box(x0, -dy / 2, -x0, dy / 2)
+    hole = Sx.rrect_poly(72.0, 39.0, 3.0, (0, 0))
+    screws = [Sx.circle((sx * (deck_in / 2 + ba + leg_in * 0.55), yy), 3.4) for sx in (-1, 1) for yy in (-dy / 4, dy / 4)]
+    part = body.difference(unary_union([hole] + screws))
+    bends = [(sx * (deck_in / 2 + ba / 2), -dy / 2, sx * (deck_in / 2 + ba / 2), dy / 2, 90.0) for sx in (-1, 1)]
+    return part, bends
 
 def place_on_wing(mesh_m, x, y):
     """drop a part built at z = T onto the wing at (x, y) and tilt it with the facet"""
@@ -205,6 +233,32 @@ def write_dxf(shell, bends, path):
             msp.add_line(sg.coords[0], sg.coords[-1], dxfattribs={'layer': 'BEND', 'linetype': 'DASHED', 'color': 5})
     doc.saveas(path)                                  # cut geometry and bend centrelines only (SendCutSend reads nothing else)
 
+def write_chassis(dxf_path, png_path):
+    """CNC drawing for the chassis: profile, and each pocket on a layer named with its depth from the top face"""
+    import ezdxf
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+    prof = chassis_profile(); th = (T - t) - (Z0 + t)
+    doc = ezdxf.new('R2010', setup=True); doc.units = ezdxf.units.MM; msp = doc.modelspace()
+    doc.layers.add('PROFILE_THRU_%.1fmm' % th, color=7)
+    fig, ax = plt.subplots(figsize=(5, 9)); ink = '#1c2321'
+    for g in getattr(prof, 'geoms', [prof]):
+        for ring in [g.exterior] + list(g.interiors):
+            msp.add_lwpolyline(list(ring.coords), close=True, dxfattribs={'layer': 'PROFILE_THRU_%.1fmm' % th})
+            Q = np.array(ring.coords); ax.plot(Q[:, 0], Q[:, 1], color=ink, lw=0.9)
+    for k, (g, d) in enumerate(CHASSIS_POCKETS()):
+        g = g.intersection(prof)
+        lay = 'POCKET%d_%.1fmm_DEEP' % (k + 1, d); doc.layers.add(lay, color=1 + k)
+        for h in getattr(g, 'geoms', [g]):
+            if h.is_empty or h.geom_type != 'Polygon': continue
+            msp.add_lwpolyline(list(h.exterior.coords), close=True, dxfattribs={'layer': lay})
+            Q = np.array(h.exterior.coords); ax.fill(Q[:, 0], Q[:, 1], color=['#c9a15a', '#56605c', '#9c3d1f'][k], alpha=0.35, lw=0)
+            ax.text(*h.representative_point().coords[0], '%.1f deep' % d, fontsize=6, family='monospace', ha='center')
+    doc.saveas(dxf_path)
+    x0, y0, x1, y1 = prof.bounds
+    ax.text(x0, y0 - 25, 'JURIS  THE SEAL  CHASSIS  |  one piece, %.1f mm (1-3/8 in) board  |  %.0f x %.0f mm  |  profile (mortise cut through) + 2 pockets from the top face' %
+            (th, x1 - x0, y1 - y0), fontsize=5.5, family='monospace')
+    ax.set_aspect('equal'); ax.axis('off'); fig.savefig(png_path, dpi=160, bbox_inches='tight'); plt.close(fig)
+
 def draw_png(shell, bends, Lf, path):
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
     from shapely.geometry import LineString
@@ -248,7 +302,8 @@ def main():
     import trimesh
     parts = {}
     parts['shell'] = build_shell()
-    parts['spruce'], parts['tail_block'], parts['heel_block'] = build_wood()
+    parts['chassis'] = build_chassis()
+    parts['pickup_bracket'] = build_bracket()
     parts['jack_nut'], parts['jack_barrel'] = build_jack()
     nk, posts = C.build_neck(); parts.update(nk)
     for nm, p in (('neck_pickup', CG.PU_NECK), ('bridge_pickup', CG.PU_BRIDGE)):
@@ -267,14 +322,14 @@ def main():
         k.apply_translation([p[0], p[1], ztop(p[0])]); kn.append(k)
     extra = {'tailpiece': tp, 'knobs': trimesh.util.concatenate(kn)}
 
-    MAT = dict(shell='aluminum', spruce='spruce', tail_block='mahogany', heel_block='mahogany', jack_nut='chrome', jack_barrel='chrome',
+    MAT = dict(shell='aluminum', chassis='mahogany', pickup_bracket='aluminum', jack_nut='chrome', jack_barrel='chrome',
                faceplate='maple', neck='mahogany', fingerboard='ebony_brown', frets='nickel', nut='bone', tuners='nickel', badge='nickel',
                badge_fill='black_plastic', asset_tag='nickel', truss_engrave='black_plastic', truss_cover='rosewood', truss_screws='nickel',
                neck_pickup_ring='black_plastic', neck_pickup='chrome', neck_pickup_poles='chrome', bridge_pickup_ring='black_plastic',
                bridge_pickup='chrome', bridge_pickup_poles='chrome', bridge='rosewood', thumbwheels='brass', compton='brass',
                tailpiece='stainless', knobs='amber', switches='chrome', strings='steel')
     NECK = ('neck', 'faceplate', 'fingerboard', 'frets', 'nut', 'badge', 'badge_fill', 'asset_tag', 'truss_engrave', 'truss_cover', 'truss_screws')
-    group = lambda k: ('Body' if k in ('shell', 'jack_nut', 'jack_barrel') else 'Inside' if k in ('spruce', 'tail_block', 'heel_block') else
+    group = lambda k: ('Body' if k in ('shell', 'jack_nut', 'jack_barrel') else 'Inside' if k in ('chassis', 'pickup_bracket') else
                        'Neck' if k in NECK else 'Pickups' if 'pickup' in k else 'Strings' if k == 'strings' else 'Hardware')
     EXPLODE = dict(Body=(0, 0, 0), Inside=(0, 0, -70), Neck=(0, 60, 40), Pickups=(0, 0, 50), Hardware=(0, 0, 80), Strings=(0, 0, 110))
     COL = dict(aluminum=(168, 172, 176), spruce=(228, 205, 160), mahogany=(140, 70, 40), maple=(230, 205, 160), ebony_brown=(45, 35, 30),
@@ -290,9 +345,13 @@ def main():
     shell, bends, Lf = flat_pattern()
     write_dxf(shell, bends, os.path.join(OUT, 'juris_seal_flat.dxf'))
     draw_png(shell, bends, Lf, os.path.join(OUT, 'juris_seal_flat.png'))
+    write_dxf(*bracket_flat(), os.path.join(OUT, 'juris_seal_pickup_bracket_flat.dxf'))
+    write_chassis(os.path.join(OUT, 'juris_seal_chassis.dxf'), os.path.join(OUT, 'juris_seal_chassis.png'))
     rho = S['rho']
     g_shell = shell.area * t * rho['alu']
-    g_wood = parts['spruce'].volume() * rho['spruce'] + (parts['tail_block'].volume() + parts['heel_block'].volume()) * rho['mahogany']
+    g_wood = parts['chassis'].volume() * rho['mahogany']
+    bflat, bbends = bracket_flat()
+    g_shell += bflat.area * BRK['t'] * rho['alu']
     g_neck = parts['neck'].volume() * 560e-6 + parts['fingerboard'].volume() * 1150e-6
     g_hw = 6 * 33 + 300 + 95 + 150 + 165 - 95 + 20
     total = g_shell + g_wood + g_neck + g_hw
@@ -305,8 +364,12 @@ def main():
                mass_g=dict(shell=round(g_shell), wood=round(g_wood), neck_and_board=round(g_neck), hardware=round(g_hw), total=round(total)),
                total_mass_lb=round(total / 453.6, 2), rev1_steel_lb=8.61,
                free_top=plate_check(),
+               parts_to_make=dict(shell='one sheet, .063 5052, 4 bends', bracket='one small .063 5052 part, 2 bends', chassis='one CNC part from a 1-3/8 in board', neck='as the C-75'),
+               chassis=dict(thickness=round((T - t) - (Z0 + t), 2), extent=[round(v, 1) for v in np.ptp(np.array(chassis_profile().bounds).reshape(2, 2), 0)],
+                            pockets=[round(d, 2) for _, d in CHASSIS_POCKETS()], mass_g=round(g_wood)),
                checks=dict(port_in_bass_wing=bool(PORT.within(POLY.buffer(-8)) and PORT.bounds[2] < -F - 6),
                            ring_clear_of_top=bool(Sx.rrect_poly(RING[0], RING[1], 3.0, CG.PU_BRIDGE).within(HOLE_PU_B)),
+                           bracket_clear_of_top=bool(not (parts['pickup_bracket'] ^ parts['shell']).volume() > 1e-6),
                            bridge_pickup_in_free_span=bool(S['free'][0] < CG.PU_BRIDGE[1] - RING[1] / 2 and CG.PU_BRIDGE[1] + RING[1] / 2 < S['free'][1]),
                            bridge_in_free_span=bool(S['free'][0] < CG.Y_SADDLE - 10 and CG.Y_SADDLE + 10 < S['free'][1])))
     json.dump(rep, open(os.path.join(OUT, 'report.json'), 'w'), indent=1)

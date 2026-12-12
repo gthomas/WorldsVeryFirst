@@ -62,11 +62,11 @@ The whole body is one sheet of .036 in (20 ga) cold-rolled steel, cut flat and f
   - The flat is 12.6 x 36.1 in.
   - The other seven facets are open.
 - **Depth:** 1.5 in, measured below the C-75's top surface, so all the C-75 hardware fits unchanged. The edges are 27.6 mm deep.
-- **Frame:** the mark's gutters become the frame. Spruce beams sit under the folds and spruce ribs run on the cross gutters. A mahogany tail block sits inside the fold, and a mahogany heel block takes the set neck. There is no centre block.
-- **Free top:** from y = 112 to 296 the beams stand 2 mm clear of the top, so the bridge drives a top held only at its ends. Taken as a simple beam with an assumed 120 N bridge downforce, the faceted top deflects about 0.04 mm. A flat top would deflect about 2.1 mm.
-- **Bridge pickup:** hangs from a spruce rail between the beams, in a 90 x 50 opening, so the ring floats clear of the top.
+- **Chassis:** one CNC part from a 1-3/8 in mahogany board: tail block, two beams under the gutter folds and a heel block. It is a profile cut (mortise through) plus two pockets: a 3 mm relief so the beams stand clear of the top over the bridge zone, and the neck pickup route. See juris_seal_chassis.dxf; the layer names give the depths.
+- **Free top:** from y = 112 to 296 the beams stand 3 mm clear of the top, so the bridge drives a top held only at its ends. Taken as a simple beam with an assumed 120 N bridge downforce, the faceted top deflects about 0.04 mm. A flat top would deflect about 2.1 mm.
+- **Bridge pickup:** sits on a .063 5052 U-bracket (two bends, juris_seal_pickup_bracket_flat.dxf) screwed to the beams, in a 90 x 50 opening, so the ring floats clear of the top. The ribs are gone; the wings hang off their folds.
 - **Bridge base:** its feet are fitted to the wing facets.
-- **Mass:** about 5.9 lb.
+- **Mass:** about 5.8 lb.
 - **To confirm:** the bend radius and K-factor in SendCutSend's calculator for .063 5052.
 
 ## The Seal, rev 1 (`seal_v1_steel.py` → `out_seal_v1/`)

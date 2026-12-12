@@ -37,13 +37,13 @@
   ]
  },
  "mass_g": {
-  "shell": 910,
-  "wood": 452,
+  "shell": 925,
+  "wood": 375,
   "neck_and_board": 472,
   "hardware": 833,
-  "total": 2667
+  "total": 2605
  },
- "total_mass_lb": 5.88,
+ "total_mass_lb": 5.74,
  "rev1_steel_lb": 8.61,
  "free_top": {
   "span_mm": 184.0,
@@ -53,9 +53,28 @@
   "deflection_mm": 0.036,
   "deflection_flat_mm": 2.1
  },
+ "parts_to_make": {
+  "shell": "one sheet, .063 5052, 4 bends",
+  "bracket": "one small .063 5052 part, 2 bends",
+  "chassis": "one CNC part from a 1-3/8 in board",
+  "neck": "as the C-75"
+ },
+ "chassis": {
+  "thickness": 34.9,
+  "extent": [
+   119.9,
+   438.9
+  ],
+  "pockets": [
+   3.0,
+   16.18
+  ],
+  "mass_g": 375
+ },
  "checks": {
   "port_in_bass_wing": true,
   "ring_clear_of_top": true,
+  "bracket_clear_of_top": true,
   "bridge_pickup_in_free_span": true,
   "bridge_in_free_span": true
  }
