@@ -1,0 +1,50 @@
+{
+ "units": "mm",
+ "model": "The Seal",
+ "body": {
+  "width": 320.0,
+  "length": 442.55364636815204,
+  "chamfer": 100.0,
+  "facet": 119.9,
+  "depth": 50.8,
+  "gutters_x": [
+   -60.0,
+   60.0
+  ],
+  "gutters_y": [
+   100.0,
+   342.5
+  ]
+ },
+ "sheet": {
+  "stock": ".036 in (20 ga) 1008 cold-rolled steel",
+  "t": 0.914,
+  "bends": 2,
+  "bend_length": 119.9,
+  "strap_flat": 51.28,
+  "flat_extent": [
+   320.0,
+   932.7
+  ],
+  "flat_extent_in": [
+   12.6,
+   36.7
+  ]
+ },
+ "mass_g": {
+  "steel": 1545,
+  "wood": 1057,
+  "neck_and_board": 472,
+  "hardware": 833,
+  "total": 3907
+ },
+ "total_mass_lb": 8.61,
+ "at_18ga": {
+  "steel_g": 2060,
+  "total_lb": 9.75
+ },
+ "checks": {
+  "port_in_wing": true,
+  "holes_in_top": true
+ }
+}

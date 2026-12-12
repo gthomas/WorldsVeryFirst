@@ -1,0 +1,88 @@
+{
+ "units": "mm",
+ "model": "C-75S",
+ "sheet": {
+  "material": "cold-rolled mild steel",
+  "gauge": "18 ga",
+  "t": 1.214,
+  "inside_bend_R": 1.214,
+  "K": 0.44,
+  "bend_allowance": 2.746,
+  "strap_width": 38.0,
+  "strap_flat_length": 51.436,
+  "flat_extent": [
+   289.9,
+   931.7
+  ],
+  "flat_area_cm2": 1557.2,
+  "shell_g": 1484
+ },
+ "mass_g": {
+  "steel": 1579,
+  "core": 1406,
+  "neck_and_board": 472,
+  "hardware": 813,
+  "total": 4271
+ },
+ "total_mass_lb": 9.41,
+ "c75_total_mass_lb": 6.55,
+ "bridge_height": 28.423871786323048,
+ "checks": {
+  "spine_pockets_y": [
+   [
+    45.0,
+    167.6
+   ],
+   [
+    258.8,
+    307.7
+   ]
+  ],
+  "glue_land_min_mm": 8.71,
+  "port_inside_wing_margin_mm": 11.68,
+  "port_inside_wing": true,
+  "cover_open_inside_wing": true,
+  "toggle_over_wing": true,
+  "pots_over_wing": [
+   true,
+   true
+  ],
+  "tone_switch_over_wing": true,
+  "tail_straight_x": [
+   -20.71,
+   20.84
+  ]
+ },
+ "watertight": {
+  "shell": true,
+  "core": true,
+  "ctrl_cover": true,
+  "cover_screws": true,
+  "neck": true,
+  "faceplate": true,
+  "fingerboard": true,
+  "frets": true,
+  "nut": true,
+  "tuners": true,
+  "truss_cover": true,
+  "truss_screws": true,
+  "truss_engrave": true,
+  "asset_tag": true,
+  "badge": true,
+  "badge_fill": true,
+  "neck_pickup_ring": true,
+  "neck_pickup": true,
+  "neck_pickup_poles": true,
+  "bridge_pickup_ring": true,
+  "bridge_pickup": true,
+  "bridge_pickup_poles": true,
+  "bridge": true,
+  "thumbwheels": true,
+  "compton": true,
+  "switches": true,
+  "jack": true,
+  "strings": true,
+  "tailpiece": false,
+  "knobs": true
+ }
+}
