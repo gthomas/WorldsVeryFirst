@@ -173,11 +173,14 @@ def flat_pattern():
     strap = box(-F, -Lf, F, 0)
     back = affinity.translate(affinity.scale(BACK_PLAN, 1, -1, origin=(0, 0)), 0, Y0 - Lf)
     shell = unary_union([top.buffer(1e-3), strap, back]).buffer(-1e-3)
+    # corner reliefs. Top corners: the tail bend (B1) and a wing fold (B3/B4) meet there, so a slot across both bend
+    # zones lets each bend line end on a cut edge. Back corners: a plain relief beside the strap.
     rel = []
-    for b, d in ((0.0, 1), (-Lf, -1)):
-        for sx in (-1, 1):
-            x0, x1 = sx * F, sx * (F + max(t, 1.0))
-            rel.append(box(min(x0, x1), min(b, b + d * (R + t)), max(x0, x1), max(b, b + d * (R + t))))
+    for sx in (-1, 1):
+        xa, xb = sx * (F - 0.8), sx * (F + 1.6)
+        rel.append(box(min(xa, xb), -BA(math.pi / 2) - 0.5, max(xa, xb), R + t))
+        x0, x1 = sx * F, sx * (F + max(t, 1.0))
+        rel.append(box(min(x0, x1), -Lf - (R + t), max(x0, x1), -Lf))
     shell = shell.difference(unary_union(rel))
     if shell.geom_type != 'Polygon': shell = max(shell.geoms, key=lambda g: g.area)
     ymax = top.bounds[3]
@@ -191,7 +194,7 @@ def flat_pattern():
 def write_dxf(shell, bends, path):
     import ezdxf
     doc = ezdxf.new('R2010', setup=True); doc.units = ezdxf.units.MM; msp = doc.modelspace()
-    doc.layers.add('CUT', color=7); doc.layers.add('BEND', color=1, linetype='DASHED'); doc.layers.add('NOTES', color=3)
+    doc.layers.add('CUT', color=7); doc.layers.add('BEND', color=5, linetype='DASHED'); doc.header['$LTSCALE'] = 0.2
     for ring in [shell.exterior] + list(shell.interiors):
         msp.add_lwpolyline(list(ring.coords), close=True, dxfattribs={'layer': 'CUT'})
     from shapely.geometry import LineString
@@ -199,9 +202,8 @@ def write_dxf(shell, bends, path):
         seg = LineString([(x0, y0), (x1, y1)]).intersection(shell)
         for sg in getattr(seg, 'geoms', [seg]):
             if sg.is_empty or sg.geom_type != 'LineString': continue
-            msp.add_line(sg.coords[0], sg.coords[-1], dxfattribs={'layer': 'BEND'})
-        msp.add_text('B%d %.0f' % (i + 1, d), height=3, dxfattribs={'layer': 'NOTES', 'insert': ((x0 + x1) / 2 + 4, (y0 + y1) / 2)})
-    doc.saveas(path)
+            msp.add_line(sg.coords[0], sg.coords[-1], dxfattribs={'layer': 'BEND', 'linetype': 'DASHED', 'color': 5})
+    doc.saveas(path)                                  # cut geometry and bend centrelines only (SendCutSend reads nothing else)
 
 def draw_png(shell, bends, Lf, path):
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
