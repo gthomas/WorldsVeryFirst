@@ -181,7 +181,8 @@ def flat_pattern():
     shell = shell.difference(unary_union(rel))
     if shell.geom_type != 'Polygon': shell = max(shell.geoms, key=lambda g: g.area)
     ymax = top.bounds[3]
-    bends = [(-F, 0.0, F, 0.0, 90.0), (-F, -Lf, F, -Lf, 90.0)]
+    h = BA(math.pi / 2) / 2                     # bend centrelines, half a bend allowance in from each tangent line
+    bends = [(-F, -h, F, -h, 90.0), (-F, -Lf + h, F, -Lf + h, 90.0)]
     for side in (1, -1):
         xb = side * (F - BD(TH) / 2)
         bends.append((xb, Y0 - Y0, xb, ymax, S['wing_deg']))
